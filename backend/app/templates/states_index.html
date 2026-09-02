@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="seo-content">
+    <h1 class="reveal-text">Government Opportunities by State</h1>
+    <p class="reveal-light">Find government schemes, exams, and business opportunities available in your state across India.</p>
+
+    <div class="seo-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+        {% for state in states %}
+        <div class="seo-card reveal-text delay-{{ loop.index }}">
+            <h3 class="seo-card__title"><a href="/states/{{ state | lower | replace(' ', '-') }}">{{ state }}</a></h3>
+        </div>
+        {% endfor %}
+    </div>
+
+    <section style="text-align: center; margin-top: var(--space-8);" class="reveal-fade">
+        <a href="/find-opportunities" class="seo-cta">Check Your Eligibility →</a>
+    </section>
+</div>
+{% endblock %}

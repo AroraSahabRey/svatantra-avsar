@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00695C;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#26A69A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#bg)"/>
+  <rect x="0" y="0" width="800" height="8" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="400" cy="140" r="60" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>
+  <text x="400" y="130" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="36" font-weight="bold">+</text>
+  <text x="400" y="160" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="28" font-weight="bold">+</text>
+  <text x="400" y="240" text-anchor="middle" fill="white" font-family="Georgia,serif" font-size="32" font-weight="bold">AYUSHMAN BHARAT</text>
+  <text x="400" y="275" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-family="Arial,sans-serif" font-size="14" letter-spacing="2">PM-JAY | NATIONAL HEALTH AUTHORITY</text>
+  <text x="400" y="310" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-family="Arial,sans-serif" font-size="14" letter-spacing="2">GOVERNMENT OF INDIA</text>
+  <line x1="300" y1="330" x2="500" y2="330" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+  <text x="400" y="360" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="Arial,sans-serif" font-size="12" letter-spacing="4">INDIA OPPORTUNITY ENGINE</text>
+</svg>

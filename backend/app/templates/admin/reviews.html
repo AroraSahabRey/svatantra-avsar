@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews — Admin</title>
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <nav class="admin-sidebar">
+            <div class="sidebar-header"><a href="/admin" class="sidebar-logo">IOE Admin</a></div>
+            <ul class="sidebar-nav">
+                <li><a href="/admin" class="nav-link">Dashboard</a></li>
+                <li><a href="/admin/opportunities" class="nav-link">Opportunities</a></li>
+                <li><a href="/admin/guides" class="nav-link">Guides</a></li>
+                <li><a href="/admin/reviews" class="nav-link active">Reviews</a></li>
+                <li><a href="/admin/audit" class="nav-link">Audit Log</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo"></div>
+                <button class="btn-logout" onclick="logout()">Sign Out</button>
+            </div>
+        </nav>
+        <main class="admin-main">
+            <header class="admin-header"><h1>Reviews</h1></header>
+            <div class="admin-content">
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead><tr><th>Opportunity</th><th>Source</th><th>Verification</th><th>Pipeline</th><th>Updated</th><th>Actions</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/admin/static/admin.js"></script>
+    <script>
+        requireAuth();
+        loadReviews();
+        async function loadReviews() {
+            try {
+                const data = await apiFetch('/api/admin/opportunities?per_page=50&sort_by=updated_at&sort_dir=desc');
+                const tbody = document.getElementById('tableBody');
+                const items = data.items.filter(o => o.pipeline_status === 'needs_review' || o.verification_status === 'unverified');
+                if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No items need review.</td></tr>'; return; }
+                tbody.innerHTML = items.map(o => `
+                    <tr>
+                        <td><a href="/admin/opportunities/${o.id}" class="link">${escapeHtml(o.name)}</a></td>
+                        <td class="muted">${o.source_organization || ''}</td>
+                        <td><span class="badge badge-${o.verification_status}">${o.verification_status}</span></td>
+                        <td><span class="badge badge-${o.pipeline_status}">${o.pipeline_status}</span></td>
+                        <td class="muted">${timeAgo(o.updated_at)}</td>
+                        <td><a href="/admin/opportunities/${o.id}" class="btn btn-sm">Review</a></td>
+                    </tr>
+                `).join('');
+            } catch (e) { alert('Failed to load: ' + e.message); }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guides — Admin</title>
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <nav class="admin-sidebar">
+            <div class="sidebar-header"><a href="/admin" class="sidebar-logo">IOE Admin</a></div>
+            <ul class="sidebar-nav">
+                <li><a href="/admin" class="nav-link">Dashboard</a></li>
+                <li><a href="/admin/opportunities" class="nav-link">Opportunities</a></li>
+                <li><a href="/admin/guides" class="nav-link active">Guides</a></li>
+                <li><a href="/admin/reviews" class="nav-link">Reviews</a></li>
+                <li><a href="/admin/audit" class="nav-link">Audit Log</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo"></div>
+                <button class="btn-logout" onclick="logout()">Sign Out</button>
+            </div>
+        </nav>
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1>Guides</h1>
+            </header>
+            <div class="admin-content">
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead><tr><th>Title</th><th>Slug</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/admin/static/admin.js"></script>
+    <script>
+        requireAuth();
+        loadGuides();
+        async function loadGuides() {
+            try {
+                const data = await apiFetch('/api/admin/guides');
+                const tbody = document.getElementById('tableBody');
+                if (!data.items.length) { tbody.innerHTML = '<tr><td colspan="5" class="empty">No guides.</td></tr>'; return; }
+                tbody.innerHTML = data.items.map(g => `
+                    <tr>
+                        <td>${escapeHtml(g.title)}</td>
+                        <td class="muted">${g.slug}</td>
+                        <td><span class="badge badge-${g.status}">${g.status}</span></td>
+                        <td class="muted">${timeAgo(g.updated_at)}</td>
+                        <td class="actions">
+                            <button class="btn btn-sm" onclick="togglePublish('${g.id}','${g.status}')">${g.status==='published'?'Unpublish':'Publish'}</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) { alert('Failed to load guides: ' + e.message); }
+        }
+        async function togglePublish(id, currentStatus) {
+            const action = currentStatus === 'published' ? 'unpublish' : 'publish';
+            try {
+                await apiFetch('/api/admin/guides/' + id + '/' + action, { method: 'POST' });
+                loadGuides();
+            } catch (e) { alert('Error: ' + e.message); }
+        }
+    </script>
+</body>
+</html>

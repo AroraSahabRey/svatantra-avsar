@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Opportunity — Admin</title>
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <nav class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header"><a href="/admin" class="sidebar-logo">IOE Admin</a></div>
+            <ul class="sidebar-nav">
+                <li><a href="/admin" class="nav-link">Dashboard</a></li>
+                <li><a href="/admin/opportunities" class="nav-link active">Opportunities</a></li>
+                <li><a href="/admin/guides" class="nav-link">Guides</a></li>
+                <li><a href="/admin/reviews" class="nav-link">Reviews</a></li>
+                <li><a href="/admin/audit" class="nav-link">Audit Log</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo"></div>
+                <button class="btn-logout" onclick="logout()">Sign Out</button>
+            </div>
+        </nav>
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1 id="pageTitle">Opportunity</h1>
+                <div class="header-actions" id="headerActions"></div>
+            </header>
+            <div class="admin-content">
+                <div id="loading" class="loading">Loading...</div>
+                <div id="formContainer" style="display:none">
+                    <form id="oppForm" class="admin-form">
+                        <input type="hidden" id="oppId">
+                        <div class="form-section">
+                            <h2>Basic Information</h2>
+                            <div class="form-row">
+                                <div class="form-group flex-2">
+                                    <label for="name">Name *</label>
+                                    <input type="text" id="name" required maxlength="500">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label for="slug">Slug</label>
+                                    <input type="text" id="slug" readonly class="readonly">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea id="description" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="fullDescription">Full Description</label>
+                                <textarea id="fullDescription" rows="6"></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="sourceOrg">Source Organization *</label>
+                                    <input type="text" id="sourceOrg">
+                                </div>
+                                <div class="form-group">
+                                    <label for="officialUrl">Official Website URL *</label>
+                                    <input type="url" id="officialUrl">
+                                </div>
+                                <div class="form-group">
+                                    <label for="notifUrl">Notification URL</label>
+                                    <input type="url" id="notifUrl">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="appUrl">Application URL</label>
+                                    <input type="url" id="appUrl">
+                                </div>
+                                <div class="form-group">
+                                    <label for="type">Type</label>
+                                    <input type="text" id="type">
+                                </div>
+                                <div class="form-group">
+                                    <label for="scope">Scope</label>
+                                    <select id="scope">
+                                        <option value="">—</option>
+                                        <option value="national">National</option>
+                                        <option value="state">State</option>
+                                        <option value="regional">Regional</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>Dates</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="appOpen">Application Opening</label>
+                                    <input type="date" id="appOpen">
+                                </div>
+                                <div class="form-group">
+                                    <label for="appClose">Application Closing</label>
+                                    <input type="date" id="appClose">
+                                </div>
+                                <div class="form-group">
+                                    <label for="examDate">Exam Date</label>
+                                    <input type="date" id="examDate">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>Status & Pipeline</h2>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pipelineStatus">Pipeline Status</label>
+                                    <select id="pipelineStatus">
+                                        <option value="discovered">Discovered</option>
+                                        <option value="extracted">Extracted</option>
+                                        <option value="needs_review">Needs Review</option>
+                                        <option value="verified">Verified</option>
+                                        <option value="published">Published</option>
+                                        <option value="archived">Archived</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="verifyStatus">Verification Status</label>
+                                    <select id="verifyStatus">
+                                        <option value="unverified">Unverified</option>
+                                        <option value="verified">Verified</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="status">Status</label>
+                                    <select id="status">
+                                        <option value="active">Active</option>
+                                        <option value="closed">Closed</option>
+                                        <option value="upcoming">Upcoming</option>
+                                        <option value="draft">Draft</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="verifyNotes">Verification Notes</label>
+                                <textarea id="verifyNotes" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>Tags</h2>
+                            <div class="form-group">
+                                <label for="tags">Tags (comma-separated)</label>
+                                <input type="text" id="tags" placeholder="e.g. government, scheme, agriculture">
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h2>SEO</h2>
+                            <div class="form-group">
+                                <label for="metaTitle">Meta Title</label>
+                                <input type="text" id="metaTitle" maxlength="255">
+                            </div>
+                            <div class="form-group">
+                                <label for="metaDesc">Meta Description</label>
+                                <textarea id="metaDesc" rows="2" maxlength="500"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <button type="button" class="btn" onclick="publishOpp()" id="publishBtn" style="display:none">Publish</button>
+                            <button type="button" class="btn" onclick="unpublishOpp()" id="unpublishBtn" style="display:none">Unpublish</button>
+                            <button type="button" class="btn btn-danger" onclick="archiveOpp()" id="archiveBtn" style="display:none">Archive</button>
+                        </div>
+                    </form>
+
+                    <div class="form-section" id="rulesSection" style="display:none">
+                        <h2>Eligibility Rules</h2>
+                        <div id="rulesList"></div>
+                        <button type="button" class="btn btn-sm" onclick="showAddRule()">+ Add Rule</button>
+                        <div id="ruleForm" style="display:none" class="rule-form">
+                            <h3>New Rule</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Logic</label>
+                                    <select id="ruleLogic"><option value="AND">AND</option><option value="OR">OR</option></select>
+                                </div>
+                                <div class="form-group flex-2">
+                                    <label>Description</label>
+                                    <input type="text" id="ruleDesc" placeholder="Human-readable description">
+                                </div>
+                            </div>
+                            <div id="conditionsList"></div>
+                            <button type="button" class="btn btn-sm" onclick="addConditionRow()">+ Add Condition</button>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-primary" onclick="saveRule()">Save Rule</button>
+                                <button type="button" class="btn" onclick="cancelRule()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section" id="versionsSection" style="display:none">
+                        <h2>Version History</h2>
+                        <div id="versionsList"></div>
+                    </div>
+
+                    <div class="form-section" id="reviewsSection" style="display:none">
+                        <h2>Reviews</h2>
+                        <div id="reviewsList"></div>
+                        <div class="review-form">
+                            <h3>Submit Review</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select id="reviewStatus">
+                                        <option value="approved">Approved</option>
+                                        <option value="rejected">Rejected</option>
+                                        <option value="needs_changes">Needs Changes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group flex-2">
+                                    <label>Notes</label>
+                                    <input type="text" id="reviewNotes">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/admin/static/admin.js"></script>
+    <script>
+        requireAuth();
+        const oppId = '{{ opp_id }}';
+        const isNew = !oppId;
+        let oppData = null;
+        if (isNew) {
+            document.getElementById('pageTitle').textContent = 'New Opportunity';
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('formContainer').style.display = 'block';
+        } else {
+            loadOpportunity();
+        }
+        async function loadOpportunity() {
+            try {
+                oppData = await apiFetch('/api/admin/opportunities/' + oppId);
+                document.getElementById('pageTitle').textContent = oppData.name;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('formContainer').style.display = 'block';
+                populateForm(oppData);
+                renderRules(oppData.eligibility_rules || []);
+                renderVersions(oppData.versions || []);
+                renderReviews(oppData.reviews || []);
+            } catch (e) {
+                document.getElementById('loading').innerHTML = '<p class="error">Failed to load: ' + e.message + '</p>';
+            }
+        }
+        function populateForm(d) {
+            document.getElementById('oppId').value = d.id;
+            document.getElementById('name').value = d.name || '';
+            document.getElementById('slug').value = d.slug || '';
+            document.getElementById('description').value = d.description || '';
+            document.getElementById('fullDescription').value = d.full_description || '';
+            document.getElementById('sourceOrg').value = d.source_organization || '';
+            document.getElementById('officialUrl').value = d.official_website_url || '';
+            document.getElementById('notifUrl').value = d.official_notification_url || '';
+            document.getElementById('appUrl').value = d.application_url || '';
+            document.getElementById('type').value = d.type || '';
+            document.getElementById('scope').value = d.scope || '';
+            document.getElementById('appOpen').value = d.application_opening_date || '';
+            document.getElementById('appClose').value = d.application_closing_date || '';
+            document.getElementById('examDate').value = d.exam_date || '';
+            document.getElementById('pipelineStatus').value = d.pipeline_status || 'draft';
+            document.getElementById('verifyStatus').value = d.verification_status || 'unverified';
+            document.getElementById('status').value = d.status || 'active';
+            document.getElementById('verifyNotes').value = d.verification_notes || '';
+            document.getElementById('tags').value = (d.tags || []).join(', ');
+            document.getElementById('metaTitle').value = d.meta_title || '';
+            document.getElementById('metaDesc').value = d.meta_description || '';
+            document.getElementById('rulesSection').style.display = 'block';
+            document.getElementById('versionsSection').style.display = 'block';
+            document.getElementById('reviewsSection').style.display = 'block';
+            document.getElementById('publishBtn').style.display = d.pipeline_status !== 'published' ? 'inline-block' : 'none';
+            document.getElementById('unpublishBtn').style.display = d.pipeline_status === 'published' ? 'inline-block' : 'none';
+            document.getElementById('archiveBtn').style.display = d.pipeline_status !== 'archived' ? 'inline-block' : 'none';
+        }
+        document.getElementById('oppForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const tags = document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean);
+            const body = {
+                name: document.getElementById('name').value,
+                description: document.getElementById('description').value || null,
+                full_description: document.getElementById('fullDescription').value || null,
+                source_organization: document.getElementById('sourceOrg').value || null,
+                official_website_url: document.getElementById('officialUrl').value || null,
+                official_notification_url: document.getElementById('notifUrl').value || null,
+                application_url: document.getElementById('appUrl').value || null,
+                type: document.getElementById('type').value || null,
+                scope: document.getElementById('scope').value || null,
+                application_opening_date: document.getElementById('appOpen').value || null,
+                application_closing_date: document.getElementById('appClose').value || null,
+                exam_date: document.getElementById('examDate').value || null,
+                pipeline_status: document.getElementById('pipelineStatus').value,
+                verification_status: document.getElementById('verifyStatus').value,
+                status: document.getElementById('status').value,
+                verification_notes: document.getElementById('verifyNotes').value || null,
+                tags: tags.length ? tags : null,
+                meta_title: document.getElementById('metaTitle').value || null,
+                meta_description: document.getElementById('metaDesc').value || null,
+            };
+            try {
+                if (isNew) {
+                    const cat = prompt('Enter category_id (UUID) for this opportunity:');
+                    if (!cat) return;
+                    body.category_id = cat;
+                    const r = await apiFetch('/api/admin/opportunities', { method: 'POST', body: JSON.stringify(body) });
+                    window.location.href = '/admin/opportunities/' + r.id;
+                } else {
+                    await apiFetch('/api/admin/opportunities/' + oppId, { method: 'PUT', body: JSON.stringify(body) });
+                    loadOpportunity();
+                }
+            } catch (e) { alert('Error: ' + e.message); }
+        });
+        async function publishOpp() {
+            if (!confirm('Publish this opportunity?')) return;
+            try {
+                await apiFetch('/api/admin/opportunities/' + oppId + '/publish', { method: 'POST', body: JSON.stringify({ reason: 'Published from admin' }) });
+                loadOpportunity();
+            } catch (e) { alert('Error: ' + e.message); }
+        }
+        async function unpublishOpp() {
+            if (!confirm('Unpublish this opportunity?')) return;
+            try {
+                await apiFetch('/api/admin/opportunities/' + oppId + '/unpublish', { method: 'POST', body: JSON.stringify({ reason: 'Unpublished from admin' }) });
+                loadOpportunity();
+            } catch (e) { alert('Error: ' + e.message); }
+        }
+        async function archiveOpp() {
+            if (!confirm('Archive this opportunity? This action requires admin role.')) return;
+            try {
+                await apiFetch('/api/admin/opportunities/' + oppId + '/archive', { method: 'POST' });
+                loadOpportunity();
+            } catch (e) { alert('Error: ' + e.message); }
+        }
+        function renderRules(rules) {
+            const el = document.getElementById('rulesList');
+            if (!rules.length) { el.innerHTML = '<p class="empty">No eligibility rules.</p>'; return; }
+            el.innerHTML = rules.map(r => `
+                <div class="rule-card">
+                    <div class="rule-header">
+                        <span class="badge">${r.logic}</span>
+                        <span class="rule-desc">${escapeHtml(r.description || r.human_readable || '')}</span>
+                        <span class="badge badge-${r.is_active ? 'active' : 'inactive'}">${r.is_active ? 'Active' : 'Inactive'}</span>
+                    </div>
+                    <div class="rule-conditions">
+                        ${(r.conditions || []).map(c => `<span class="condition">${c.field} ${c.operator} ${JSON.stringify(c.value)}</span>`).join(' ')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        function renderVersions(versions) {
+            const el = document.getElementById('versionsList');
+            if (!versions.length) { el.innerHTML = '<p class="empty">No version history.</p>'; return; }
+            el.innerHTML = versions.map(v => `
+                <div class="version-item">
+                    <span class="version-num">v${v.version_number}</span>
+                    <span class="muted">${v.changed_by || 'system'}</span>
+                    <span class="muted">${timeAgo(v.changed_at)}</span>
+                    <span>${(v.changed_fields || []).join(', ')}</span>
+                    ${v.change_reason ? '<span class="muted">' + escapeHtml(v.change_reason) + '</span>' : ''}
+                </div>
+            `).join('');
+        }
+        function renderReviews(reviews) {
+            const el = document.getElementById('reviewsList');
+            if (!reviews.length) { el.innerHTML = '<p class="empty">No reviews yet.</p>'; return; }
+            el.innerHTML = reviews.map(r => `
+                <div class="review-item">
+                    <span class="badge badge-${r.review_status}">${r.review_status}</span>
+                    <span class="muted">${r.reviewed_by || ''}</span>
+                    <span class="muted">${timeAgo(r.reviewed_at)}</span>
+                    ${r.reviewer_notes ? '<span>' + escapeHtml(r.reviewer_notes) + '</span>' : ''}
+                </div>
+            `).join('');
+        }
+        let conditions = [];
+        function showAddRule() { document.getElementById('ruleForm').style.display = 'block'; conditions = []; addConditionRow(); }
+        function cancelRule() { document.getElementById('ruleForm').style.display = 'none'; conditions = []; }
+        function addConditionRow() {
+            conditions.push({ field: '', operator: 'eq', value: '', value_type: 'string' });
+            renderConditions();
+        }
+        function renderConditions() {
+            const el = document.getElementById('conditionsList');
+            const fields = ['age','state','education_level','category','employment_status','has_business','business_stage','business_industries','business_capital'];
+            const ops = ['eq','neq','gt','gte','lt','lte','in','nin','contains','before','after','between'];
+            el.innerHTML = conditions.map((c, i) => `
+                <div class="form-row condition-row">
+                    <select onchange="conditions[${i}].field=this.value">
+                        <option value="">Field</option>
+                        ${fields.map(f => `<option value="${f}" ${c.field===f?'selected':''}>${f}</option>`).join('')}
+                    </select>
+                    <select onchange="conditions[${i}].operator=this.value">
+                        ${ops.map(o => `<option value="${o}" ${c.operator===o?'selected':''}>${o}</option>`).join('')}
+                    </select>
+                    <input type="text" placeholder="Value" value="${typeof c.value==='string'?c.value:JSON.stringify(c.value||'')}" onchange="tryParseVal(${i}, this.value)">
+                    <button type="button" class="btn btn-sm btn-danger" onclick="conditions.splice(${i},1);renderConditions()">X</button>
+                </div>
+            `).join('');
+        }
+        function tryParseVal(i, v) { try { conditions[i].value = JSON.parse(v); } catch { conditions[i].value = v; } }
+        async function saveRule() {
+            const body = {
+                logic: document.getElementById('ruleLogic').value,
+                description: document.getElementById('ruleDesc').value || null,
+                conditions: conditions.filter(c => c.field && c.operator),
+            };
+            try {
+                await apiFetch('/api/admin/opportunities/' + oppId + '/rules', { method: 'POST', body: JSON.stringify(body) });
+                cancelRule();
+                loadOpportunity();
+            } catch (e) { alert('Error: ' + e.message); }
+        }
+        async function submitReview() {
+            const body = {
+                review_status: document.getElementById('reviewStatus').value,
+                notes: document.getElementById('reviewNotes').value || null,
+            };
+            try {
+                await apiFetch('/api/admin/opportunities/' + oppId + '/review', { method: 'POST', body: JSON.stringify(body) });
+                loadOpportunity();
+            } catch (e) { alert('Error: ' + e.message); }
+        }
+    </script>
+</body>
+</html>

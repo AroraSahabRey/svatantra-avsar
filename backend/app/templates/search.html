@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="seo-content">
+    <h1>Search Results for &ldquo;{{ query }}&rdquo;</h1>
+    <p>{{ results | length }} result{{ 's' if results | length != 1 }} found.</p>
+
+    {% if results %}
+    <div class="seo-grid">
+        {% for opp in results %}
+        {% set cat_slug = opp.category_slug if opp.category_slug else '' %}
+        <a href="/opportunities/{{ opp.slug }}" class="seo-card seo-card--{{ cat_slug }}">
+            {% if opp.image_url %}
+            <div class="seo-card__icon">
+                <img src="{{ opp.image_url }}" alt="" loading="lazy">
+            </div>
+            {% endif %}
+            <div class="seo-card__body">
+                {% if opp.category_name %}
+                <span class="seo-card__cat">{{ opp.category_name }}</span>
+                {% endif %}
+                <h3 class="seo-card__title">{{ opp.name }}</h3>
+                <p class="seo-card__desc">{{ opp.description }}</p>
+                <div class="seo-card__meta">
+                    {% if opp.source_organization %}<span class="seo-card__author">{{ opp.source_organization }}</span>{% endif %}
+                    {% if opp.application_closing_date %} &middot; {{ opp.application_closing_date }}{% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No results found. Try a different search term.</p>
+    {% endif %}
+
+    <div style="text-align: center; margin-top: var(--space-8);">
+        <a href="/" class="seo-cta">Back to Home</a>
+    </div>
+</div>
+{% endblock %}

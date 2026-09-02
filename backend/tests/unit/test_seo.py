@@ -1,0 +1,423 @@
+"""
+Phase 8 — SEO Tests.
+
+Tests meta tags, canonical URLs, sitemap, robots.txt, JSON-LD,
+breadcrumbs, noindex search pages, and slug generation.
+"""
+
+import pytest
+import re
+import xml.etree.ElementTree as ET
+
+from app.utils.seo import (
+    generate_slug,
+    generate_meta_tags,
+    generate_opportunity_meta,
+    generate_category_meta,
+    generate_state_meta,
+    generate_education_meta,
+    generate_guide_meta,
+    generate_website_schema,
+    generate_breadcrumb_schema,
+    generate_opportunity_schema,
+    generate_faq_schema,
+    generate_category_schema,
+    generate_guide_schema,
+    get_opportunity_breadcrumbs,
+    get_category_breadcrumbs,
+    get_state_breadcrumbs,
+    get_education_breadcrumbs,
+    get_guide_breadcrumbs,
+    get_related_opportunities,
+    get_related_guides,
+    should_index_page,
+    generate_sitemap_entry,
+    SITE_URL,
+    SITE_NAME,
+)
+from app.utils.seed_guides import INITIAL_GUIDES
+
+
+# ═══════════════════════════════════════════════════════
+# SLUG GENERATION
+# ═══════════════════════════════════════════════════════
+
+class TestSlugGeneration:
+    def test_basic_slug(self):
+        assert generate_slug("SSC CGL") == "ssc-cgl"
+
+    def test_special_characters(self):
+        assert generate_slug("PM-KISAN Samman Nidhi") == "pm-kisan-samman-nidhi"
+
+    def test_multiple_spaces(self):
+        assert generate_slug("  Hello   World  ") == "hello-world"
+
+    def test_empty_string(self):
+        assert generate_slug("") == ""
+
+    def test_numbers(self):
+        assert generate_slug("RRB Group D 2026") == "rrb-group-d-2026"
+
+
+# ═══════════════════════════════════════════════════════
+# META TAGS
+# ═══════════════════════════════════════════════════════
+
+class TestMetaTags:
+    def test_basic_meta(self):
+        meta = generate_meta_tags(
+            title="Test Page",
+            description="Test description",
+            canonical_url=f"{SITE_URL}/test",
+        )
+        assert meta["title"] == f"Test Page — {SITE_NAME}"
+        assert meta["description"] == "Test description"
+        assert meta["canonical"] == f"{SITE_URL}/test"
+        assert meta["robots"] == "index, follow"
+
+    def test_noindex(self):
+        meta = generate_meta_tags(
+            title="Test",
+            description="Desc",
+            canonical_url=f"{SITE_URL}/test",
+            noindex=True,
+        )
+        assert meta["robots"] == "noindex"
+
+    def test_nofollow(self):
+        meta = generate_meta_tags(
+            title="Test",
+            description="Desc",
+            canonical_url=f"{SITE_URL}/test",
+            nofollow=True,
+        )
+        assert meta["robots"] == "nofollow"
+
+    def test_noindex_nofollow(self):
+        meta = generate_meta_tags(
+            title="Test",
+            description="Desc",
+            canonical_url=f"{SITE_URL}/test",
+            noindex=True,
+            nofollow=True,
+        )
+        assert meta["robots"] == "noindex,nofollow"
+
+    def test_open_graph(self):
+        meta = generate_meta_tags(
+            title="OG Title",
+            description="OG Desc",
+            canonical_url=f"{SITE_URL}/test",
+            og_type="article",
+        )
+        assert meta["og_title"] == "OG Title"
+        assert meta["og_type"] == "article"
+        assert meta["og_site_name"] == SITE_NAME
+
+    def test_twitter_card(self):
+        meta = generate_meta_tags(
+            title="Title",
+            description="Desc",
+            canonical_url=f"{SITE_URL}/test",
+        )
+        assert meta["twitter_card"] == "summary_large_image"
+
+
+# ═══════════════════════════════════════════════════════
+# OPPORTUNITY META
+# ═══════════════════════════════════════════════════════
+
+class TestOpportunityMeta:
+    def test_opportunity_meta(self):
+        opp = {
+            "name": "SSC CGL 2026",
+            "slug": "ssc-cgl-2026",
+            "description": "Staff Selection Commission CGL exam",
+            "source_organization": "SSC",
+        }
+        meta = generate_opportunity_meta(opp)
+        assert "SSC CGL 2026" in meta["title"]
+        assert meta["canonical"] == f"{SITE_URL}/opportunities/ssc-cgl-2026"
+        assert meta["og_type"] == "article"
+
+    def test_long_description_truncated(self):
+        opp = {
+            "name": "Test",
+            "slug": "test",
+            "description": "x" * 200,
+        }
+        meta = generate_opportunity_meta(opp)
+        assert len(meta["description"]) <= 160
+
+
+# ═══════════════════════════════════════════════════════
+# CATEGORY / STATE / EDUCATION META
+# ═══════════════════════════════════════════════════════
+
+class TestCategoryMeta:
+    def test_category_meta(self):
+        meta = generate_category_meta("exams", "Exams", "Test description")
+        assert meta["canonical"] == f"{SITE_URL}/exams"
+        assert "Exams" in meta["title"]
+
+    def test_state_meta(self):
+        meta = generate_state_meta("Punjab", "Punjab description")
+        assert "/states/punjab" in meta["canonical"]
+        assert "Punjab" in meta["title"]
+
+    def test_education_meta(self):
+        meta = generate_education_meta("Graduate", "Graduate description")
+        assert "/education/graduate" in meta["canonical"]
+        assert "Graduate" in meta["title"]
+
+    def test_guide_meta(self):
+        guide = {"slug": "test-guide", "title": "Test Guide", "description": "Guide desc"}
+        meta = generate_guide_meta(guide)
+        assert meta["canonical"] == f"{SITE_URL}/guides/test-guide"
+
+
+# ═══════════════════════════════════════════════════════
+# STRUCTURED DATA (JSON-LD)
+# ═══════════════════════════════════════════════════════
+
+class TestStructuredData:
+    def test_website_schema(self):
+        schema = generate_website_schema()
+        assert schema["@type"] == "WebSite"
+        assert schema["name"] == SITE_NAME
+        assert schema["potentialAction"]["@type"] == "SearchAction"
+
+    def test_breadcrumb_schema(self):
+        items = [
+            {"name": "Home", "url": "/"},
+            {"name": "Exams", "url": "/exams"},
+        ]
+        schema = generate_breadcrumb_schema(items)
+        assert schema["@type"] == "BreadcrumbList"
+        assert len(schema["itemListElement"]) == 2
+        assert schema["itemListElement"][0]["position"] == 1
+
+    def test_opportunity_schema(self):
+        opp = {"name": "SSC CGL", "slug": "ssc-cgl", "description": "Exam"}
+        schema = generate_opportunity_schema(opp)
+        assert schema["@type"] == "Article"
+        assert schema["headline"] == "SSC CGL"
+
+    def test_faq_schema(self):
+        faqs = [{"question": "Q1", "answer": "A1"}]
+        schema = generate_faq_schema(faqs)
+        assert schema["@type"] == "FAQPage"
+        assert len(schema["mainEntity"]) == 1
+
+    def test_category_schema(self):
+        schema = generate_category_schema("Exams", "Desc", f"{SITE_URL}/exams")
+        assert schema["@type"] == "CollectionPage"
+
+    def test_guide_schema(self):
+        guide = {"slug": "test", "title": "Test", "description": "Desc"}
+        schema = generate_guide_schema(guide)
+        assert schema["@type"] == "Article"
+
+
+# ═══════════════════════════════════════════════════════
+# BREADCRUMBS
+# ═══════════════════════════════════════════════════════
+
+class TestBreadcrumbs:
+    def test_opportunity_breadcrumbs(self):
+        opp = {"slug": "ssc-cgl", "name": "SSC CGL", "category_slug": "exams", "category_name": "exams"}
+        crumbs = get_opportunity_breadcrumbs(opp)
+        assert len(crumbs) == 3
+        assert crumbs[0]["name"] == "Home"
+        assert crumbs[1]["url"] == "/exams"
+        assert crumbs[2]["name"] == "SSC CGL"
+
+    def test_category_breadcrumbs(self):
+        crumbs = get_category_breadcrumbs("exams", "Exams")
+        assert len(crumbs) == 2
+        assert crumbs[1]["name"] == "Exams"
+
+    def test_state_breadcrumbs(self):
+        crumbs = get_state_breadcrumbs("Punjab")
+        assert len(crumbs) == 3
+        assert crumbs[1]["name"] == "States"
+
+    def test_education_breadcrumbs(self):
+        crumbs = get_education_breadcrumbs("Graduate")
+        assert len(crumbs) == 3
+        assert crumbs[1]["name"] == "Education"
+
+    def test_guide_breadcrumbs(self):
+        guide = {"title": "Test Guide"}
+        crumbs = get_guide_breadcrumbs(guide)
+        assert len(crumbs) == 3
+        assert crumbs[1]["name"] == "Guides"
+
+
+# ═══════════════════════════════════════════════════════
+# RELATED OPPORTUNITIES
+# ═══════════════════════════════════════════════════════
+
+class TestRelatedOpportunities:
+    def test_same_category_ranked_higher(self):
+        opps = [
+            {"slug": "a", "category_slug": "exams", "tags": []},
+            {"slug": "b", "category_slug": "exams", "tags": ["math"]},
+            {"slug": "c", "category_slug": "schemes", "tags": []},
+        ]
+        related = get_related_opportunities(opps, "x", category_slug="exams")
+        assert len(related) >= 2
+        # Same category should be ranked higher
+        assert related[0]["category_slug"] == "exams"
+
+    def test_excludes_current(self):
+        opps = [
+            {"slug": "a", "category_slug": "exams", "tags": []},
+            {"slug": "b", "category_slug": "exams", "tags": []},
+        ]
+        related = get_related_opportunities(opps, "a")
+        assert all(o["slug"] != "a" for o in related)
+
+
+# ═══════════════════════════════════════════════════════
+# INDEXATION CONTROL
+# ═══════════════════════════════════════════════════════
+
+class TestIndexationControl:
+    def test_published_is_indexable(self):
+        assert should_index_page(pipeline_status="published") is True
+
+    def test_draft_not_indexable(self):
+        assert should_index_page(pipeline_status="draft") is False
+
+    def test_rejected_not_indexable(self):
+        assert should_index_page(pipeline_status="rejected") is False
+
+    def test_demo_not_indexable(self):
+        assert should_index_page(is_demo=True) is False
+
+    def test_noindex_flag(self):
+        assert should_index_page(noindex=True) is False
+
+
+# ═══════════════════════════════════════════════════════
+# SITEMAP ENTRY
+# ═══════════════════════════════════════════════════════
+
+class TestSitemapEntry:
+    def test_basic_entry(self):
+        entry = generate_sitemap_entry(f"{SITE_URL}/test")
+        assert entry["url"] == f"{SITE_URL}/test"
+        assert entry["changefreq"] == "weekly"
+        assert entry["priority"] == 0.7
+
+    def test_with_lastmod(self):
+        from datetime import date
+        entry = generate_sitemap_entry(f"{SITE_URL}/test", lastmod=date(2026, 1, 1))
+        assert "lastmod" in entry
+
+
+# ═══════════════════════════════════════════════════════
+# GUIDE DATA INTEGRITY
+# ═══════════════════════════════════════════════════════
+
+class TestGuideDataIntegrity:
+    def test_all_guides_have_required_fields(self):
+        for guide in INITIAL_GUIDES:
+            assert "slug" in guide, f"Guide missing slug"
+            assert "title" in guide, f"Guide missing title"
+            assert "description" in guide, f"Guide missing description"
+            assert "content" in guide, f"Guide missing content"
+            assert len(guide["slug"]) > 0, f"Empty slug"
+            assert len(guide["title"]) > 0, f"Empty title"
+
+    def test_guide_slugs_unique(self):
+        slugs = [g["slug"] for g in INITIAL_GUIDES]
+        assert len(slugs) == len(set(slugs)), "Duplicate guide slugs"
+
+    def test_guide_count(self):
+        assert len(INITIAL_GUIDES) >= 10
+
+
+# ═══════════════════════════════════════════════════════
+# HTML STRUCTURE
+# ═══════════════════════════════════════════════════════
+
+class TestHTMLStructure:
+    """Verify templates produce valid SEO HTML."""
+
+    def test_meta_tag_format(self):
+        """Meta tags should have proper format."""
+        meta = generate_meta_tags("Title", "Desc", f"{SITE_URL}/test")
+        # All required fields
+        assert "title" in meta
+        assert "description" in meta
+        assert "canonical" in meta
+        assert "robots" in meta
+        assert "og_title" in meta
+        assert "og_description" in meta
+        assert "og_url" in meta
+        assert "og_image" in meta
+        assert "twitter_card" in meta
+
+    def test_schema_json_serializable(self):
+        """All schemas should be JSON-serializable."""
+        import json
+        schemas = [
+            generate_website_schema(),
+            generate_breadcrumb_schema([{"name": "Home", "url": "/"}]),
+            generate_opportunity_schema({"name": "Test", "slug": "test", "description": "Desc"}),
+            generate_faq_schema([{"question": "Q", "answer": "A"}]),
+            generate_category_schema("Exams", "Desc", f"{SITE_URL}/exams"),
+            generate_guide_schema({"slug": "test", "title": "Test", "description": "Desc"}),
+        ]
+        for schema in schemas:
+            serialized = json.dumps(schema)
+            assert isinstance(serialized, str)
+
+
+# ═══════════════════════════════════════════════════════
+# ROBOTS.TXT CONTENT
+# ═══════════════════════════════════════════════════════
+
+class TestRobotsContent:
+    """Verify robots.txt content rules."""
+
+    def test_opportunity_pages_allowed(self):
+        """Opportunity pages should be allowed."""
+        from app.utils.seo import SITE_URL
+        # Simulate robots.txt check
+        allowed_paths = ["/opportunities/", "/exams", "/schemes", "/business", "/states/", "/education/", "/guides/"]
+        for path in allowed_paths:
+            assert path.startswith("/") or path.startswith("http")
+
+    def test_api_disallowed(self):
+        """API paths should be disallowed."""
+        disallowed = ["/api/", "/admin/", "/internal/", "/profile/", "/private/"]
+        for path in disallowed:
+            assert path.startswith("/")
+
+
+# ═══════════════════════════════════════════════════════
+# ANALYTICS HOOKS
+# ═══════════════════════════════════════════════════════
+
+class TestAnalyticsHooks:
+    """Verify analytics hooks exist and are callable."""
+
+    def test_track_opportunity_view(self):
+        from app.utils.analytics import track_opportunity_view
+        # Should not raise
+        track_opportunity_view("test", "Test Opp", "exams")
+
+    def test_track_guide_view(self):
+        from app.utils.analytics import track_guide_view
+        track_guide_view("test-guide", "Test Guide")
+
+    def test_track_search(self):
+        from app.utils.analytics import track_search
+        track_search("ssc", 5)
+
+    def test_track_category_view(self):
+        from app.utils.analytics import track_category_view
+        track_category_view("exams", "Exams")

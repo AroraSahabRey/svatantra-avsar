@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="seo-content">
+    <h1 class="reveal-text">Government Opportunities in {{ state_name }}</h1>
+    <p class="reveal-light">{{ description }}</p>
+
+    <div style="margin: var(--space-6) 0;" class="reveal-fade">
+        <a href="/find-opportunities" class="seo-cta">Find Opportunities Matched to You →</a>
+    </div>
+
+    {% if opportunities %}
+    <section>
+        <h2 class="reveal-text">Opportunities in {{ state_name }}</h2>
+        <div class="seo-grid">
+            {% for opp in opportunities %}
+            <div class="seo-card reveal-text delay-{{ loop.index }}">
+                <h3 class="seo-card__title"><a href="/opportunities/{{ opp.slug }}">{{ opp.name }}</a></h3>
+                <p class="seo-card__desc">{{ opp.description }}</p>
+                <div class="seo-card__meta">
+                    {% if opp.source_organization %}Source: {{ opp.source_organization }}{% endif %}
+                    {% if opp.category_name %} | Category: {{ opp.category_name }}{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <p class="reveal-light">No state-specific opportunities currently listed for {{ state_name }}. Check central government schemes that apply nationwide.</p>
+    {% endif %}
+
+    {% if guides %}
+    <section>
+        <h2 class="reveal-text">Guides for {{ state_name }}</h2>
+        <div class="seo-grid">
+            {% for guide in guides %}
+            <div class="seo-card reveal-text delay-{{ loop.index }}">
+                <h3 class="seo-card__title"><a href="/guides/{{ guide.slug }}">{{ guide.title }}</a></h3>
+                <p class="seo-card__desc">{{ guide.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section style="text-align: center; margin-top: var(--space-8);" class="reveal-fade">
+        <a href="/find-opportunities" class="seo-cta">Check Your Eligibility →</a>
+    </section>
+</div>
+{% endblock %}

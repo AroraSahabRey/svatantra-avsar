@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="seo-content">
+    <h1 class="reveal-text">Guides — स्वतंत्र AVSAR</h1>
+    <p class="reveal-light">Comprehensive guides on government exams, schemes, and business opportunities in India.</p>
+
+    <div class="seo-grid">
+        {% for guide in guides %}
+        <div class="seo-card reveal-text delay-{{ loop.index }}">
+            <h3 class="seo-card__title"><a href="/guides/{{ guide.slug }}">{{ guide.title }}</a></h3>
+            <p class="seo-card__desc">{{ guide.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <section style="text-align: center; margin-top: var(--space-8);" class="reveal-fade">
+        <a href="/find-opportunities" class="seo-cta">Check Your Eligibility →</a>
+    </section>
+</div>
+{% endblock %}

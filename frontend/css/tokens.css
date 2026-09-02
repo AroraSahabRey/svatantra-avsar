@@ -1,0 +1,207 @@
+/* ============================================
+   DESIGN TOKENS — Premium Government Theme
+   ============================================ */
+
+:root {
+    /* ── Primary Colors (SBM Urban Palette) ── */
+    --color-primary: #46978d;
+    --color-primary-dark: #357a72;
+    --color-primary-light: #5aad9f;
+    --color-primary-lighter: #7cc4b8;
+    --color-primary-rgb: 70, 151, 141;
+    
+    /* ── Secondary Colors ── */
+    --color-secondary: #87bd68;
+    --color-secondary-dark: #6da84f;
+    --color-secondary-light: #a0cc85;
+    --color-secondary-rgb: 135, 189, 104;
+    
+    /* ── Accent Colors ── */
+    --color-accent: #DC7E52;
+    --color-accent-dark: #c96d42;
+    --color-accent-light: #e49a75;
+    --color-accent-rgb: 220, 126, 82;
+    --color-yellow: #faaf51;
+    --color-yellow-rgb: 250, 175, 81;
+    
+    /* ── Background Colors ── */
+    --color-bg: #f5f8f6;
+    --color-bg-warm: #eef3f0;
+    --color-bg-cool: #e8f0ec;
+    --color-bg-alt: #dce8e3;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #ffffff;
+    --color-surface-hover: #f0f7f5;
+    --color-surface-glass: rgba(255, 255, 255, 0.72);
+    
+    /* ── Text Colors ── */
+    --color-text: #1a2e2a;
+    --color-text-secondary: #3d5a52;
+    --color-text-muted: #6b8a80;
+    --color-text-inverse: #ffffff;
+    --color-text-link: #46978d;
+    --color-text-link-hover: #357a72;
+    
+    /* ── Border Colors ── */
+    --color-border: #c5d9d4;
+    --color-border-light: #dde9e5;
+    --color-border-dark: #46978d;
+    
+    /* ── Status Colors ── */
+    --color-success: #2d7a3a;
+    --color-success-bg: #edf7ee;
+    --color-success-border: #b4ddb8;
+    --color-warning: #b45309;
+    --color-warning-bg: #fef6e6;
+    --color-warning-border: #f5d99a;
+    --color-danger: #c62828;
+    --color-danger-bg: #fdeaea;
+    --color-danger-border: #f5b7b7;
+    --color-info: #1565c0;
+    --color-info-bg: #e8f0fe;
+    --color-info-border: #a8c7fa;
+    
+    /* ── Category Colors ── */
+    --color-exams: #46978d;
+    --color-exams-bg: #e8f4f0;
+    --color-exams-border: #b5d4cd;
+    --color-schemes: #DC7E52;
+    --color-schemes-bg: #fdf3ee;
+    --color-schemes-border: #e8c4b3;
+    --color-business: #87bd68;
+    --color-business-bg: #f2f8ed;
+    --color-business-border: #c1dab3;
+    
+    /* ── Premium Gradients ── */
+    --gradient-primary: linear-gradient(135deg, #46978d 0%, #87bd68 100%);
+    --gradient-accent: linear-gradient(135deg, #DC7E52 0%, #faaf51 100%);
+    --gradient-hero: linear-gradient(135deg, #357a72 0%, #46978d 50%, #5aad9f 100%);
+    --gradient-section: linear-gradient(180deg, #f5f8f6 0%, #e8f4f0 100%);
+    --gradient-warm: linear-gradient(135deg, #faaf51 0%, #DC7E52 100%);
+    --gradient-cool: linear-gradient(135deg, #87bd68 0%, #46978d 100%);
+    --gradient-dark: linear-gradient(135deg, #1a2e2a 0%, #2d4a42 100%);
+    --gradient-shine: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.25) 45%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.25) 55%, transparent 60%);
+    --gradient-glass: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+    --gradient-glow-primary: radial-gradient(ellipse at 50% 0%, rgba(70, 151, 141, 0.15) 0%, transparent 70%);
+    --gradient-glow-accent: radial-gradient(ellipse at 50% 0%, rgba(220, 126, 82, 0.12) 0%, transparent 70%);
+    
+    /* ── Typography ── */
+    --font-display: 'Libre Baskerville', 'Georgia', serif;
+    --font-heading: 'Playfair Display', 'Georgia', serif;
+    --font-label: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    
+    /* ── Font Sizes ── */
+    --text-xs: 0.6875rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.9375rem;
+    --text-md: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
+    --text-5xl: 3rem;
+    --text-6xl: 3.75rem;
+    --text-7xl: 4.5rem;
+    
+    /* ── Font Weights ── */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    
+    /* ── Line Heights ── */
+    --leading-none: 1;
+    --leading-tight: 1.1;
+    --leading-snug: 1.25;
+    --leading-normal: 1.55;
+    --leading-relaxed: 1.7;
+    --leading-loose: 1.8;
+    
+    /* ── Letter Spacing ── */
+    --tracking-tighter: -0.03em;
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0;
+    --tracking-wide: 0.02em;
+    --tracking-wider: 0.06em;
+    --tracking-widest: 0.14em;
+    
+    /* ── Spacing ── */
+    --space-0: 0;
+    --space-px: 1px;
+    --space-0-5: 0.125rem;
+    --space-1: 0.25rem;
+    --space-1-5: 0.375rem;
+    --space-2: 0.5rem;
+    --space-2-5: 0.625rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --space-24: 6rem;
+    --space-32: 8rem;
+    
+    /* ── Section Spacing ── */
+    --section-gap: 5rem;
+    --section-gap-mobile: 3rem;
+    
+    /* ── Border Radius ── */
+    --radius-none: 0;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --radius-2xl: 1.25rem;
+    --radius-full: 9999px;
+    
+    /* ── Borders ── */
+    --border-width: 1px;
+    
+    /* ── Premium Shadows ── */
+    --shadow-none: none;
+    --shadow-xs: 0 1px 2px rgba(26, 46, 42, 0.04);
+    --shadow-sm: 0 2px 8px rgba(26, 46, 42, 0.06);
+    --shadow-md: 0 4px 16px rgba(26, 46, 42, 0.08);
+    --shadow-lg: 0 8px 32px rgba(26, 46, 42, 0.1);
+    --shadow-xl: 0 16px 48px rgba(26, 46, 42, 0.12);
+    --shadow-2xl: 0 24px 64px rgba(26, 46, 42, 0.16);
+    --shadow-glow: 0 0 24px rgba(70, 151, 141, 0.25);
+    --shadow-glow-accent: 0 0 24px rgba(220, 126, 82, 0.25);
+    --shadow-inner: inset 0 2px 4px rgba(26, 46, 42, 0.06);
+    --shadow-colored: 0 8px 32px rgba(var(--color-primary-rgb), 0.2);
+    --shadow-colored-accent: 0 8px 32px rgba(var(--color-accent-rgb), 0.2);
+    
+    /* ── Container ── */
+    --container-sm: 640px;
+    --container-md: 768px;
+    --container-lg: 1024px;
+    --container-xl: 1200px;
+    --container-2xl: 1400px;
+    
+    /* ── Z-Index ── */
+    --z-nav: 100;
+    --z-sticky: 200;
+    --z-above: 250;
+    --z-overlay: 300;
+    --z-modal: 400;
+    
+    /* ── Transitions ── */
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+    --duration-slow: 350ms;
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    
+    /* ── Glassmorphism ── */
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-blur: blur(20px);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.2);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}

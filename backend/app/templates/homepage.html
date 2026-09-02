@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* ═══════════════════════════════════════════
+   HOMEPAGE — Premium Redesign
+   ═══════════════════════════════════════════ */
+
+/* ── Hero ── */
+.hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; background: #0d1b1a; padding-top: 72px; }
+.hero__video { position: absolute; top: 50%; left: 50%; min-width: 100%; min-height: 100%; width: auto; height: auto; transform: translate(-50%, -50%); object-fit: cover; z-index: 0; }
+.hero__overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,27,26,0.45) 0%, rgba(13,27,26,0.2) 40%, rgba(13,27,26,0.55) 100%); z-index: 1; }
+.hero__content { position: relative; z-index: 2; padding: 0 var(--space-6); max-width: 800px; }
+.hero__badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: var(--radius-full); background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); font-family: var(--font-label); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.85); margin-bottom: var(--space-6); font-weight: 600; }
+.hero__badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #87bd68; animation: pulse-dot 2s ease infinite; }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); } }
+.hero__title { font-family: var(--font-display); font-size: clamp(2.8rem, 8vw, 5.5rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.04em; color: #ffffff; margin-bottom: var(--space-5); text-shadow: 0 4px 40px rgba(0,0,0,0.4); }
+.hero__title-accent { background: linear-gradient(135deg, #87bd68 0%, #faaf51 50%, #DC7E52 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero__sub { font-family: var(--font-body); font-size: clamp(1rem, 2.2vw, 1.3rem); color: rgba(255,255,255,0.8); max-width: 560px; margin: 0 auto var(--space-10); line-height: 1.75; }
+.hero__actions { display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap; }
+.hero__btn { font-family: var(--font-label); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; padding: 16px 40px; border-radius: var(--radius-full); border: none; cursor: pointer; text-decoration: none; font-weight: 700; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; }
+.hero__btn--primary { background: linear-gradient(135deg, #46978d 0%, #87bd68 100%); color: #ffffff; box-shadow: 0 8px 32px rgba(70, 151, 141, 0.4), 0 0 0 0 rgba(70, 151, 141, 0); }
+.hero__btn--primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 40px rgba(70, 151, 141, 0.5), 0 0 0 4px rgba(70, 151, 141, 0.15); }
+.hero__btn--primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 45%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.2) 55%, transparent 60%); transform: translateX(-100%); transition: transform 0.6s ease; }
+.hero__btn--primary:hover::after { transform: translateX(100%); }
+.hero__btn--ghost { background: rgba(255,255,255,0.08); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(8px); }
+.hero__btn--ghost:hover { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.4); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+.hero__btn svg { width: 18px; height: 18px; transition: transform 0.3s ease; }
+.hero__btn:hover svg { transform: translateX(3px); }
+.hero__scroll { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(255,255,255,0.5); font-family: var(--font-label); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; animation: float-gentle 3s ease-in-out infinite; }
+.hero__scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent); }
+@keyframes float-gentle { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+/* ── Search Bar ── */
+.search-section { position: relative; z-index: 3; margin-top: -48px; padding: 0 var(--space-6); }
+.search-bar-wrap { max-width: 680px; margin: 0 auto; position: relative; }
+.search-bar { display: flex; align-items: center; background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: 0 12px 48px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.04); overflow: hidden; transition: box-shadow 0.3s ease; }
+.search-bar:focus-within { box-shadow: 0 16px 56px rgba(0,0,0,0.16), 0 0 0 2px var(--color-primary); }
+.search-bar__icon { padding: 0 20px; color: var(--color-text-muted); flex-shrink: 0; }
+.search-bar__icon svg { width: 22px; height: 22px; display: block; }
+.search-bar__input { flex: 1; padding: 20px 0; border: none; background: none; font-family: var(--font-body); font-size: 16px; color: var(--color-text); outline: none; }
+.search-bar__input::placeholder { color: var(--color-text-muted); }
+.search-bar__btn { padding: 12px 28px; margin: 8px; border-radius: var(--radius-xl); border: none; background: linear-gradient(135deg, #46978d, #87bd68); color: #fff; font-family: var(--font-label); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; cursor: pointer; transition: all 0.3s ease; white-space: nowrap; }
+.search-bar__btn:hover { box-shadow: 0 4px 16px rgba(70,151,141,0.4); transform: scale(1.03); }
+
+/* ── Search Suggestions ── */
+.search-suggest { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: 0 16px 48px rgba(0,0,0,0.15); overflow: hidden; display: none; z-index: 10; border: 1px solid var(--color-border-light); }
+.search-suggest.active { display: block; animation: suggest-in 0.25s ease; }
+@keyframes suggest-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.search-suggest__item { display: flex; align-items: center; gap: 14px; padding: 14px 20px; text-decoration: none; transition: background 0.2s ease; cursor: pointer; border-bottom: 1px solid var(--color-border-light); }
+.search-suggest__item:last-child { border-bottom: none; }
+.search-suggest__item:hover { background: rgba(70, 151, 141, 0.05); }
+.search-suggest__icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.search-suggest__icon--exams { background: rgba(70,151,141,0.1); color: #46978d; }
+.search-suggest__icon--schemes { background: rgba(220,126,82,0.1); color: #DC7E52; }
+.search-suggest__icon--business { background: rgba(135,189,104,0.1); color: #87bd68; }
+.search-suggest__icon svg { width: 18px; height: 18px; }
+.search-suggest__info { flex: 1; min-width: 0; }
+.search-suggest__name { font-family: var(--font-heading); font-size: 14px; font-weight: 600; color: var(--color-text); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-suggest__cat { font-family: var(--font-label); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600; }
+.search-suggest__arrow { color: var(--color-text-muted); flex-shrink: 0; opacity: 0; transform: translateX(-4px); transition: all 0.2s ease; }
+.search-suggest__item:hover .search-suggest__arrow { opacity: 1; transform: translateX(0); }
+.search-suggest__arrow svg { width: 16px; height: 16px; }
+.search-suggest__empty { padding: 20px; text-align: center; font-size: 13px; color: var(--color-text-muted); font-family: var(--font-body); }
+
+/* ── Find My Opportunities ── */
+.find-section { background: linear-gradient(180deg, #f0f7f4 0%, var(--color-bg) 100%); border-top: 1px solid var(--color-border-light); }
+.find-header { margin-bottom: var(--space-8); }
+.find-card { background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: 0 12px 48px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid var(--color-border-light); }
+.find-form { padding: var(--space-8); }
+.find-row { display: grid; grid-template-columns: 1fr; gap: var(--space-5); margin-bottom: var(--space-5); }
+@media (min-width: 600px) { .find-row { grid-template-columns: repeat(3, 1fr); } }
+.find-field { display: flex; flex-direction: column; gap: 6px; }
+.find-field--wide { grid-column: 1 / -1; }
+.find-label { font-family: var(--font-label); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); font-weight: 700; }
+.find-input, .find-select { padding: 12px 16px; border: 1px solid var(--color-border-light); border-radius: var(--radius-lg); font-family: var(--font-body); font-size: 14px; color: var(--color-text); background: var(--color-surface); transition: all 0.3s ease; outline: none; appearance: none; -webkit-appearance: none; }
+.find-input:focus, .find-select:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(70,151,141,0.1); }
+.find-select { background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.find-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.find-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid var(--color-border-light); border-radius: var(--radius-full); font-family: var(--font-label); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-secondary); cursor: pointer; transition: all 0.3s ease; user-select: none; font-weight: 600; }
+.find-chip input { display: none; }
+.find-chip:has(input:checked) { background: linear-gradient(135deg, rgba(70,151,141,0.1), rgba(135,189,104,0.1)); border-color: var(--color-primary); color: var(--color-primary); }
+.find-chip:hover { border-color: var(--color-primary); }
+.find-btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 32px; background: linear-gradient(135deg, #46978d, #87bd68); color: #fff; border: none; border-radius: var(--radius-xl); font-family: var(--font-label); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; cursor: pointer; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 4px 20px rgba(70,151,141,0.3); position: relative; overflow: hidden; }
+.find-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 45%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.2) 55%, transparent 60%); transform: translateX(-100%); transition: transform 0.5s ease; }
+.find-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 8px 32px rgba(70,151,141,0.4); }
+.find-btn:hover::after { transform: translateX(100%); }
+.find-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.find-btn svg { width: 18px; height: 18px; }
+.find-btn .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+.find-btn.loading .spinner { display: block; }
+.find-btn.loading svg { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Find Results ── */
+.find-results { border-top: 1px solid var(--color-border-light); }
+.find-results__header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-5) var(--space-8); border-bottom: 1px solid var(--color-border-light); }
+.find-results__title { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 700; color: var(--color-text); }
+.find-results__close { width: 32px; height: 32px; border: none; background: rgba(0,0,0,0.04); border-radius: 50%; font-size: 20px; color: var(--color-text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.find-results__close:hover { background: rgba(0,0,0,0.08); color: var(--color-text); }
+.find-results__tabs { display: flex; gap: 4px; padding: var(--space-3) var(--space-8); border-bottom: 1px solid var(--color-border-light); overflow-x: auto; }
+.find-tab { font-family: var(--font-label); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 16px; border: none; background: none; border-radius: var(--radius-full); color: var(--color-text-muted); cursor: pointer; transition: all 0.3s ease; font-weight: 600; white-space: nowrap; }
+.find-tab:hover { color: var(--color-primary); background: rgba(70,151,141,0.06); }
+.find-tab.active { color: #fff; background: var(--gradient-primary); }
+.find-results__grid { display: grid; grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-6) var(--space-8); }
+@media (min-width: 600px) { .find-results__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 810px) { .find-results__grid { grid-template-columns: repeat(3, 1fr); } }
+.find-result-card { display: flex; flex-direction: column; border-radius: var(--radius-xl); background: var(--color-surface); border: 1px solid var(--color-border-light); overflow: hidden; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); text-decoration: none; }
+.find-result-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); border-color: transparent; }
+.find-result-card__top { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--color-border-light); }
+.find-result-card__icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.find-result-card__icon--exams { background: rgba(70,151,141,0.1); color: #46978d; }
+.find-result-card__icon--schemes { background: rgba(220,126,82,0.1); color: #DC7E52; }
+.find-result-card__icon--business { background: rgba(135,189,104,0.1); color: #87bd68; }
+.find-result-card__icon svg { width: 18px; height: 18px; }
+.find-result-card__status { margin-left: auto; padding: 3px 10px; border-radius: var(--radius-full); font-family: var(--font-label); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+.find-result-card__status--likely_match { background: rgba(34,197,94,0.1); color: #16a34a; }
+.find-result-card__status--potential_match { background: rgba(250,175,81,0.1); color: #d97706; }
+.find-result-card__status--insufficient_information { background: rgba(107,114,128,0.1); color: #6b7280; }
+.find-result-card__body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; }
+.find-result-card__name { font-family: var(--font-heading); font-size: 14px; font-weight: 700; color: var(--color-text); line-height: 1.3; margin-bottom: 4px; }
+.find-result-card__org { font-size: 11px; color: var(--color-text-muted); }
+.find-results__empty { grid-column: 1 / -1; text-align: center; padding: var(--space-12) var(--space-6); color: var(--color-text-muted); }
+.find-results__empty p { margin-top: var(--space-3); font-size: 14px; }
+
+/* ── Section Shared ── */
+.section { max-width: var(--container-xl); margin: 0 auto; padding: var(--space-16) var(--space-6); }
+@media (min-width: 810px) { .section { padding: var(--space-20) var(--space-8); } }
+.section__label { font-family: var(--font-label); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-primary); font-weight: 700; margin-bottom: var(--space-3); display: flex; align-items: center; gap: 10px; }
+.section__label::before { content: ''; width: 24px; height: 2px; background: var(--gradient-primary); border-radius: var(--radius-full); }
+.section__title { font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; color: var(--color-text); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: var(--space-3); }
+.section__desc { font-size: var(--text-base); color: var(--color-text-secondary); max-width: 520px; line-height: 1.7; margin-bottom: var(--space-10); }
+
+/* ── Why Section ── */
+.why { background: linear-gradient(180deg, var(--color-bg) 0%, #f0f7f4 100%); }
+.why-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-6); }
+@media (min-width: 810px) { .why-grid { grid-template-columns: repeat(3, 1fr); } }
+.why-card { padding: var(--space-8); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-md); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; overflow: hidden; }
+.why-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gradient-primary); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; }
+.why-card:hover::before { transform: scaleX(1); }
+.why-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(0,0,0,0.08); }
+.why-card__icon { width: 56px; height: 56px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-5); }
+.why-card__icon--teal { background: linear-gradient(135deg, rgba(70,151,141,0.12), rgba(135,189,104,0.12)); color: #46978d; }
+.why-card__icon--orange { background: linear-gradient(135deg, rgba(220,126,82,0.12), rgba(250,175,81,0.12)); color: #DC7E52; }
+.why-card__icon--green { background: linear-gradient(135deg, rgba(135,189,104,0.12), rgba(70,151,141,0.12)); color: #87bd68; }
+.why-card__icon svg { width: 28px; height: 28px; }
+.why-card__title { font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; color: var(--color-text); margin-bottom: var(--space-3); }
+.why-card__desc { font-size: var(--text-sm); color: var(--color-text-secondary); line-height: 1.7; }
+
+/* ── Explore Tiles ── */
+.explore-section { border-top: 1px solid var(--color-border-light); }
+.explore-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-5); }
+@media (min-width: 600px) { .explore-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 810px) { .explore-grid { grid-template-columns: repeat(4, 1fr); } }
+.explore-tile { display: flex; flex-direction: column; text-decoration: none; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-sm); overflow: hidden; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); border: 1px solid var(--color-border-light); }
+.explore-tile:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.08); border-color: transparent; }
+.explore-tile__img { width: 100%; height: 140px; object-fit: contain; object-position: center; background: linear-gradient(135deg, #f0f7f4, #e8f4f0); padding: 12px; }
+.explore-tile__body { padding: var(--space-5); flex: 1; display: flex; flex-direction: column; }
+.explore-tile__cat { font-family: var(--font-label); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 700; margin-bottom: var(--space-2); display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: var(--radius-sm); width: fit-content; }
+.explore-tile__cat--exams { color: #46978d; background: rgba(70,151,141,0.08); }
+.explore-tile__cat--schemes { color: #DC7E52; background: rgba(220,126,82,0.08); }
+.explore-tile__cat--business { color: #87bd68; background: rgba(135,189,104,0.08); }
+.explore-tile__name { font-family: var(--font-heading); font-size: var(--text-base); font-weight: 700; color: var(--color-text); line-height: 1.3; margin-bottom: var(--space-2); }
+.explore-tile__org { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: auto; padding-top: var(--space-2); border-top: 1px solid var(--color-border-light); }
+.explore-tile__arrow { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(70,151,141,0.06); color: var(--color-primary); margin-top: var(--space-3); transition: all 0.3s ease; align-self: flex-start; }
+.explore-tile:hover .explore-tile__arrow { background: var(--gradient-primary); color: #fff; transform: translateX(4px); }
+.explore-tile__arrow svg { width: 16px; height: 16px; }
+
+/* ── View All Link ── */
+.view-all { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-label); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-primary); text-decoration: none; font-weight: 700; margin-top: var(--space-8); padding: 12px 24px; border-radius: var(--radius-full); border: 1px solid var(--color-primary); transition: all 0.3s ease; }
+.view-all:hover { background: var(--gradient-primary); color: #fff; border-color: transparent; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(70,151,141,0.3); }
+.view-all svg { width: 16px; height: 16px; transition: transform 0.3s ease; }
+.view-all:hover svg { transform: translateX(4px); }
+</style>
+
+<!-- ═══════════════════════════════════════════
+     HERO SECTION
+     ═══════════════════════════════════════════ -->
+<section class="hero" id="hero">
+    <video class="hero__video" autoplay muted loop playsinline>
+        <source src="/frontend/assets/images/india-bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero__overlay"></div>
+    <div class="hero__content">
+        <div class="hero__badge">
+            <span class="hero__badge-dot"></span>
+            100+ Opportunities Across India
+        </div>
+        <h1 class="hero__title">
+            Unlock Your<br>
+            <span class="hero__title-accent">स्वतंत्र AVSAR</span>
+        </h1>
+        <p class="hero__sub">
+            Competitive exams, government schemes & business opportunities — all matched to your profile, all in one place.
+        </p>
+        <div class="hero__actions">
+            <a href="#explore" class="hero__btn hero__btn--primary" onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'});return false;">
+                Explore
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#glimpse" class="hero__btn hero__btn--ghost" onclick="document.getElementById('glimpse').scrollIntoView({behavior:'smooth'});return false;">
+                Glimpse
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </a>
+        </div>
+    </div>
+    <div class="hero__scroll">
+        <span>Scroll</span>
+        <div class="hero__scroll-line"></div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SEARCH BAR
+     ═══════════════════════════════════════════ -->
+<div class="search-section">
+    <div class="search-bar-wrap">
+        <form class="search-bar" action="/search" method="GET" autocomplete="off">
+            <span class="search-bar__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </span>
+            <input class="search-bar__input" type="text" name="q" placeholder="Search exams, schemes, opportunities..." autocomplete="off" id="searchInput">
+            <button class="search-bar__btn" type="submit">Search</button>
+        </form>
+        <div class="search-suggest" id="searchSuggest"></div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     WHY स्वतंत्र AVSAR
+     ═══════════════════════════════════════════ -->
+<section class="why" id="glimpse">
+    <div class="section">
+        <div class="section__label">Why Us</div>
+        <h2 class="section__title">Why स्वतंत्र AVSAR?</h2>
+        <p class="section__desc">We bring together every exam, every scheme, every business opportunity — curated, categorized, and matched to who you are.</p>
+        <div class="why-grid">
+            <div class="why-card">
+                <div class="why-card__icon why-card__icon--teal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                </div>
+                <h3 class="why-card__title">Personalized Matching</h3>
+                <p class="why-card__desc">Enter your profile once — age, education, state, category — and we match you with opportunities you're actually eligible for.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-card__icon why-card__icon--orange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="why-card__title">Never Miss a Deadline</h3>
+                <p class="why-card__desc">Real-time closing dates, exam schedules, and application windows — so you're always ahead of the timeline.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-card__icon why-card__icon--green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="why-card__title">All of India, One Place</h3>
+                <p class="why-card__desc">From UPSC to PM-Kisan to Startup India — central schemes, state schemes, exams, and business programs, all sourced from official links.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     EXPLORE SECTIONS
+     ═══════════════════════════════════════════ -->
+<div id="explore">
+
+<!-- Explore Schemes -->
+<section class="explore-section">
+    <div class="section">
+        <div class="section__label">Government Schemes</div>
+        <h2 class="section__title">Explore Schemes</h2>
+        <p class="section__desc">PM-Kisan, Ayushman Bharat, Swachh Bharat and more — benefits you may already qualify for.</p>
+        <div class="explore-grid">
+            {% for opp in schemes %}
+            <a href="/opportunities/{{ opp.slug }}" class="explore-tile">
+                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="" loading="lazy">
+                <div class="explore-tile__body">
+                    <span class="explore-tile__cat explore-tile__cat--schemes">Schemes</span>
+                    <h3 class="explore-tile__name">{{ opp.name }}</h3>
+                    {% if opp.source_organization %}
+                    <span class="explore-tile__org">{{ opp.source_organization }}</span>
+                    {% endif %}
+                    <span class="explore-tile__arrow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <a href="/schemes" class="view-all">
+            View All Schemes
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+</section>
+
+<!-- Explore Exams -->
+<section class="explore-section">
+    <div class="section">
+        <div class="section__label">Competitive Exams</div>
+        <h2 class="section__title">Explore Exams</h2>
+        <p class="section__desc">UPSC, SSC, NEET, JEE, GATE — India's most important exams with dates and eligibility.</p>
+        <div class="explore-grid">
+            {% for opp in exams %}
+            <a href="/opportunities/{{ opp.slug }}" class="explore-tile">
+                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="" loading="lazy">
+                <div class="explore-tile__body">
+                    <span class="explore-tile__cat explore-tile__cat--exams">Exams</span>
+                    <h3 class="explore-tile__name">{{ opp.name }}</h3>
+                    {% if opp.source_organization %}
+                    <span class="explore-tile__org">{{ opp.source_organization }}</span>
+                    {% endif %}
+                    <span class="explore-tile__arrow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <a href="/exams" class="view-all">
+            View All Exams
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+</section>
+
+<!-- Explore Business -->
+<section class="explore-section">
+    <div class="section">
+        <div class="section__label">Business Opportunities</div>
+        <h2 class="section__title">Explore Business Opportunities</h2>
+        <p class="section__desc">Startup India, MUDRA Loans, GeM — programs to start, grow, and scale your business.</p>
+        <div class="explore-grid">
+            {% for opp in business %}
+            <a href="/opportunities/{{ opp.slug }}" class="explore-tile">
+                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="" loading="lazy">
+                <div class="explore-tile__body">
+                    <span class="explore-tile__cat explore-tile__cat--business">Business</span>
+                    <h3 class="explore-tile__name">{{ opp.name }}</h3>
+                    {% if opp.source_organization %}
+                    <span class="explore-tile__org">{{ opp.source_organization }}</span>
+                    {% endif %}
+                    <span class="explore-tile__arrow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <a href="/business" class="view-all">
+            View All Business Opportunities
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+</section>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     FIND MY OPPORTUNITIES
+     ═══════════════════════════════════════════ -->
+<section class="find-section" id="find">
+    <div class="section">
+        <div class="find-header">
+            <div class="section__label">Personalized For You</div>
+            <h2 class="section__title">Find My Opportunities</h2>
+            <p class="section__desc">Tell us about yourself and we'll match you with exams, schemes & business opportunities you're eligible for.</p>
+        </div>
+        <div class="find-card">
+            <form class="find-form" id="findForm">
+                <div class="find-row">
+                    <div class="find-field">
+                        <label class="find-label">Education Level</label>
+                        <select class="find-select" id="fEdu">
+                            <option value="">Select...</option>
+                            <option value="10th">10th Pass</option>
+                            <option value="12th">12th Pass</option>
+                            <option value="graduate">Graduate</option>
+                            <option value="postgraduate">Post Graduate</option>
+                            <option value="diploma">Diploma</option>
+                            <option value="doctorate">Doctorate</option>
+                        </select>
+                    </div>
+                    <div class="find-field">
+                        <label class="find-label">Age</label>
+                        <input class="find-input" type="number" id="fAge" placeholder="e.g. 25" min="10" max="80">
+                    </div>
+                    <div class="find-field">
+                        <label class="find-label">State</label>
+                        <select class="find-select" id="fState">
+                            <option value="">All India</option>
+                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                            <option value="Bihar">Bihar</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Madhya Pradesh">Madhya Pradesh</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="West Bengal">West Bengal</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="find-row">
+                    <div class="find-field">
+                        <label class="find-label">Category</label>
+                        <select class="find-select" id="fCategory">
+                            <option value="">General</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                            <option value="OBC">OBC</option>
+                            <option value="EWS">EWS</option>
+                        </select>
+                    </div>
+                    <div class="find-field find-field--wide">
+                        <label class="find-label">I'm interested in</label>
+                        <div class="find-chips">
+                            <label class="find-chip">
+                                <input type="checkbox" value="exams" checked> Competitive Exams
+                            </label>
+                            <label class="find-chip">
+                                <input type="checkbox" value="schemes" checked> Government Schemes
+                            </label>
+                            <label class="find-chip">
+                                <input type="checkbox" value="business" checked> Business Opportunities
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <button class="find-btn" type="submit" id="findBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    Find My Opportunities
+                </button>
+            </form>
+            <div class="find-results" id="findResults" style="display:none;">
+                <div class="find-results__header">
+                    <h3 class="find-results__title" id="findResultsTitle"></h3>
+                    <button class="find-results__close" id="findResultsClose">&times;</button>
+                </div>
+                <div class="find-results__tabs">
+                    <button class="find-tab active" data-filter="all">All</button>
+                    <button class="find-tab" data-filter="exams">Exams</button>
+                    <button class="find-tab" data-filter="schemes">Schemes</button>
+                    <button class="find-tab" data-filter="business">Business</button>
+                </div>
+                <div class="find-results__grid" id="findResultsGrid"></div>
+                <div class="find-results__empty" id="findResultsEmpty" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <p>No matching opportunities found. Try adjusting your filters.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    var input = document.getElementById('searchInput');
+    var suggest = document.getElementById('searchSuggest');
+    if (!input || !suggest) return;
+
+    var timer = null;
+    var cache = {};
+
+    var catIcons = {
+        exams: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+        schemes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>',
+        business: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>'
+    };
+
+    function render(items) {
+        if (!items || items.length === 0) {
+            suggest.innerHTML = '<div class="search-suggest__empty">No results found</div>';
+            suggest.classList.add('active');
+            return;
+        }
+        var html = '';
+        for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            var iconClass = 'search-suggest__icon--' + (it.category || 'schemes');
+            html += '<a href="/opportunities/' + it.slug + '" class="search-suggest__item">'
+                + '<span class="search-suggest__icon ' + iconClass + '">' + (catIcons[it.category] || catIcons.schemes) + '</span>'
+                + '<span class="search-suggest__info">'
+                + '<span class="search-suggest__name">' + it.name + '</span>'
+                + '<span class="search-suggest__cat">' + (it.category_label || it.category) + '</span>'
+                + '</span>'
+                + '<span class="search-suggest__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>'
+                + '</a>';
+        }
+        suggest.innerHTML = html;
+        suggest.classList.add('active');
+    }
+
+    input.addEventListener('input', function() {
+        var q = this.value.trim();
+        clearTimeout(timer);
+        if (q.length < 2) { suggest.classList.remove('active'); return; }
+        if (cache[q]) { render(cache[q]); return; }
+        timer = setTimeout(function() {
+            fetch('/suggest?q=' + encodeURIComponent(q) + '&limit=6')
+                .then(function(r) { return r.json(); })
+                .then(function(data) { cache[q] = data; render(data); })
+                .catch(function() { suggest.classList.remove('active'); });
+        }, 250);
+    });
+
+    input.addEventListener('focus', function() {
+        if (this.value.trim().length >= 2 && suggest.innerHTML) { suggest.classList.add('active'); }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-bar-wrap')) { suggest.classList.remove('active'); }
+    });
+})();
+
+(function() {
+    var form = document.getElementById('findForm');
+    var btn = document.getElementById('findBtn');
+    var results = document.getElementById('findResults');
+    var resultsGrid = document.getElementById('findResultsGrid');
+    var resultsTitle = document.getElementById('findResultsTitle');
+    var resultsEmpty = document.getElementById('findResultsEmpty');
+    var closeBtn = document.getElementById('findResultsClose');
+    if (!form) return;
+
+    var resultIcons = {
+        competitive_exams: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+        government_schemes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>',
+        business: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>'
+    };
+    var resultCatClass = {
+        competitive_exams: 'exams',
+        government_schemes: 'schemes',
+        business: 'business'
+    };
+    var statusLabels = {
+        likely_match: 'Likely Match',
+        potential_match: 'May Match',
+        insufficient_information: 'Needs Info'
+    };
+
+    var allResults = [];
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var interests = [];
+        form.querySelectorAll('.find-chip input:checked').forEach(function(cb) { interests.push(cb.value); });
+        if (interests.length === 0) { alert('Please select at least one interest.'); return; }
+
+        var ageVal = document.getElementById('fAge').value;
+        var dob = null;
+        if (ageVal) {
+            var now = new Date();
+            var year = now.getFullYear() - parseInt(ageVal);
+            dob = year + '-01-01';
+        }
+
+        var profile = {
+            interests: interests,
+            date_of_birth: dob,
+            state: document.getElementById('fState').value || null,
+            education_level: document.getElementById('fEdu').value || null,
+            category: document.getElementById('fCategory').value || null
+        };
+
+        btn.classList.add('loading');
+        btn.disabled = true;
+
+        fetch('/api/matches', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(profile)
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            allResults = data.results || [];
+            var counts = data.counts || {};
+            var total = (counts.likely_match || 0) + (counts.potential_match || 0) + (counts.insufficient_information || 0);
+            resultsTitle.textContent = total + ' Opportunities Found';
+            results.style.display = 'block';
+            renderResults('all');
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        })
+        .catch(function(err) {
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            alert('Something went wrong. Please try again.');
+        });
+    });
+
+    function renderResults(filter) {
+        var filtered = allResults;
+        if (filter !== 'all') {
+            filtered = allResults.filter(function(r) {
+                return r.opportunity && r.opportunity.category && r.opportunity.category.slug === filter;
+            });
+        }
+        if (filtered.length === 0) {
+            resultsGrid.innerHTML = '';
+            resultsEmpty.style.display = 'block';
+            return;
+        }
+        resultsEmpty.style.display = 'none';
+        var html = '';
+        for (var i = 0; i < filtered.length; i++) {
+            var r = filtered[i];
+            var opp = r.opportunity;
+            var elig = r.eligibility;
+            var catSlug = (opp.category && opp.category.slug) || '';
+            var catCls = resultCatClass[catSlug] || 'schemes';
+            var statusCls = elig ? elig.status : 'insufficient_information';
+            var statusLabel = statusLabels[statusCls] || 'Needs Info';
+            var org = opp.source_organization || '';
+            html += '<a href="/opportunities/' + opp.slug + '" class="find-result-card">'
+                + '<div class="find-result-card__top">'
+                + '<span class="find-result-card__icon find-result-card__icon--' + catCls + '">' + (resultIcons[catSlug] || resultIcons.government_schemes) + '</span>'
+                + '<span class="find-result-card__status find-result-card__status--' + statusCls + '">' + statusLabel + '</span>'
+                + '</div>'
+                + '<div class="find-result-card__body">'
+                + '<h4 class="find-result-card__name">' + opp.name + '</h4>'
+                + (org ? '<span class="find-result-card__org">' + org + '</span>' : '')
+                + '</div>'
+                + '</a>';
+        }
+        resultsGrid.innerHTML = html;
+    }
+
+    document.querySelectorAll('.find-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('.find-tab').forEach(function(t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            renderResults(tab.dataset.filter);
+        });
+    });
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function() {
+            results.style.display = 'none';
+        });
+    }
+})();
+</script>
+{% endblock %}

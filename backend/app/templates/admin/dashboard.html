@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — स्वतंत्र AVSAR</title>
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <nav class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="/admin" class="sidebar-logo">IOE Admin</a>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="/admin" class="nav-link active" data-page="dashboard">Dashboard</a></li>
+                <li><a href="/admin/opportunities" class="nav-link" data-page="opportunities">Opportunities</a></li>
+                <li><a href="/admin/guides" class="nav-link" data-page="guides">Guides</a></li>
+                <li><a href="/admin/reviews" class="nav-link" data-page="reviews">Reviews</a></li>
+                <li><a href="/admin/audit" class="nav-link" data-page="audit">Audit Log</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo"></div>
+                <button class="btn-logout" onclick="logout()">Sign Out</button>
+            </div>
+        </nav>
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1>Dashboard</h1>
+            </header>
+            <div class="admin-content" id="content">
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="panels">
+                    <div class="panel">
+                        <h2>Recently Updated</h2>
+                        <div id="recentList"></div>
+                    </div>
+                    <div class="panel">
+                        <h2>Needs Review</h2>
+                        <div id="reviewList"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/admin/static/admin.js"></script>
+    <script>
+        requireAuth();
+        loadDashboard();
+        async function loadDashboard() {
+            try {
+                const data = await apiFetch('/api/admin/opportunities/admin/dashboard-stats');
+                renderStats(data);
+                renderRecent(data.recently_updated || []);
+                renderNeedsReview(data.needs_review || []);
+            } catch (e) {
+                document.getElementById('content').innerHTML = '<p class="error">Failed to load dashboard: ' + e.message + '</p>';
+            }
+        }
+        function renderStats(d) {
+            const grid = document.getElementById('statsGrid');
+            const cards = [
+                { label: 'Total Opportunities', value: d.total, color: '#0f172a' },
+                { label: 'Published', value: d.by_status?.published || 0, color: '#16a34a' },
+                { label: 'Draft', value: d.by_status?.draft || 0, color: '#ca8a04' },
+                { label: 'Needs Review', value: d.by_status?.needs_review || 0, color: '#dc2626' },
+                { label: 'Verified', value: d.by_verification?.verified || 0, color: '#2563eb' },
+                { label: 'Unverified', value: d.by_verification?.unverified || 0, color: '#9333ea' },
+                { label: 'Closing Soon', value: d.closing_soon, color: '#ea580c' },
+                { label: 'Expired', value: d.expired, color: '#6b7280' },
+                { label: 'Guides', value: d.total_guides, color: '#0891b2' },
+            ];
+            grid.innerHTML = cards.map(c => `
+                <div class="stat-card" style="border-left: 4px solid ${c.color}">
+                    <div class="stat-value">${c.value}</div>
+                    <div class="stat-label">${c.label}</div>
+                </div>
+            `).join('');
+        }
+        function renderRecent(items) {
+            const el = document.getElementById('recentList');
+            if (!items.length) { el.innerHTML = '<p class="empty">No opportunities yet.</p>'; return; }
+            el.innerHTML = items.map(o => `
+                <div class="list-item">
+                    <a href="/admin/opportunities/${o.id}">${o.name}</a>
+                    <span class="badge badge-${o.pipeline_status}">${o.pipeline_status}</span>
+                    <span class="muted">${timeAgo(o.updated_at)}</span>
+                </div>
+            `).join('');
+        }
+        function renderNeedsReview(items) {
+            const el = document.getElementById('reviewList');
+            if (!items.length) { el.innerHTML = '<p class="empty">No items need review.</p>'; return; }
+            el.innerHTML = items.map(o => `
+                <div class="list-item">
+                    <a href="/admin/opportunities/${o.id}">${o.name}</a>
+                    <span class="muted">${o.source_organization || ''}</span>
+                </div>
+            `).join('');
+        }
+        function timeAgo(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            const diff = (Date.now() - d.getTime()) / 1000;
+            if (diff < 60) return 'just now';
+            if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+            if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+            return Math.floor(diff/86400) + 'd ago';
+        }
+    </script>
+</body>
+</html>

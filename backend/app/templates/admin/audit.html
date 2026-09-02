@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Log — Admin</title>
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <nav class="admin-sidebar">
+            <div class="sidebar-header"><a href="/admin" class="sidebar-logo">IOE Admin</a></div>
+            <ul class="sidebar-nav">
+                <li><a href="/admin" class="nav-link">Dashboard</a></li>
+                <li><a href="/admin/opportunities" class="nav-link">Opportunities</a></li>
+                <li><a href="/admin/guides" class="nav-link">Guides</a></li>
+                <li><a href="/admin/reviews" class="nav-link">Reviews</a></li>
+                <li><a href="/admin/audit" class="nav-link active">Audit Log</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo"></div>
+                <button class="btn-logout" onclick="logout()">Sign Out</button>
+            </div>
+        </nav>
+        <main class="admin-main">
+            <header class="admin-header"><h1>Audit Log</h1></header>
+            <div class="admin-content">
+                <p class="muted">Audit log entries are recorded for all admin actions including opportunity changes, rule updates, and verification events.</p>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead><tr><th>Time</th><th>Action</th><th>Resource Type</th><th>Resource ID</th><th>Details</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/admin/static/admin.js"></script>
+    <script>
+        requireAuth();
+        loadAuditLogs();
+        async function loadAuditLogs() {
+            const tbody = document.getElementById('tableBody');
+            try {
+                const token = localStorage.getItem('admin_token');
+                const res = await fetch('/api/admin/audit?limit=100', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) throw new Error('Failed to load');
+                const data = await res.json();
+                if (!data.items || data.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;padding:2rem">No audit log entries yet.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.items.map(log => {
+                    const time = log.created_at ? new Date(log.created_at).toLocaleString() : '-';
+                    const details = log.details ? (typeof log.details === 'object' ? JSON.stringify(log.details) : log.details) : '-';
+                    return '<tr><td>' + time + '</td><td>' + (log.action || '-') + '</td><td>' + (log.entity_type || '-') + '</td><td>' + (log.entity_id || '-') + '</td><td>' + details + '</td></tr>';
+                }).join('');
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:2rem">Error loading audit logs: ' + err.message + '</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>

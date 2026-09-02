@@ -1,0 +1,46 @@
+"""
+Application settings loaded from environment variables.
+"""
+
+from typing import List
+from pydantic_settings import BaseSettings
+from pydantic import field_validator
+
+
+class Settings(BaseSettings):
+    """Application settings."""
+
+    # Database
+    DATABASE_URL: str = "postgresql+asyncpg://user:password@localhost:5432/india_opportunity_engine"
+
+    # Security
+    SECRET_KEY: str = "change-me-in-production"
+
+    # JWT
+    JWT_SECRET_KEY: str = "change-me-in-production"
+    JWT_ALGORITHM: str = "HS256"
+    JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+
+    # Environment
+    ENVIRONMENT: str = "development"
+
+    # CORS
+    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:8080"]
+
+    # Logging
+    LOG_LEVEL: str = "INFO"
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, v):
+        if isinstance(v, str):
+            import json
+            return json.loads(v)
+        return v
+
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+
+
+settings = Settings()

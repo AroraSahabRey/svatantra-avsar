@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunity Details — स्वतंत्र AVSAR</title>
+    <meta name="description" content="View details about this opportunity.">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/frontend/css/base.css">
+    <link rel="stylesheet" href="/frontend/css/typography.css">
+    <link rel="stylesheet" href="/frontend/css/layout.css">
+    <link rel="stylesheet" href="/frontend/css/components/buttons.css">
+    <link rel="stylesheet" href="/frontend/css/components/badges.css">
+    <link rel="stylesheet" href="/frontend/css/components/cards.css">
+    <link rel="stylesheet" href="/frontend/css/animations.css">
+    <link rel="stylesheet" href="/frontend/css/responsive.css">
+    <link rel="stylesheet" href="/frontend/css/utilities.css">
+
+    <style>
+        .detail { min-height: 100vh; background: var(--color-bg); }
+        .detail__header { background: var(--color-primary); color: var(--color-text-inverse); padding: var(--space-8) var(--space-6) var(--space-6); }
+        .detail__header-inner { max-width: 800px; margin: 0 auto; }
+        .detail__back { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: rgba(255,255,255,0.6); text-decoration: none; margin-bottom: var(--space-4); transition: color 150ms ease; }
+        .detail__back:hover { color: white; }
+        .detail__badge-row { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); flex-wrap: wrap; }
+        .detail__title { font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: var(--weight-bold); line-height: var(--leading-tight); margin-bottom: var(--space-3); }
+        .detail__org { font-size: var(--text-sm); color: rgba(255,255,255,0.6); }
+        .detail__body { max-width: 800px; margin: 0 auto; padding: var(--space-6); }
+        .detail__section { margin-bottom: var(--space-8); }
+        .detail__section-title { font-size: var(--text-xs); font-weight: var(--weight-semibold); text-transform: uppercase; letter-spacing: var(--tracking-wider); color: var(--color-text-muted); margin-bottom: var(--space-3); }
+        .detail__text { font-size: var(--text-body); line-height: var(--leading-relaxed); color: var(--color-text-secondary); }
+        .detail__source-card { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); margin-bottom: var(--space-3); }
+        .detail__source-label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+        .detail__source-type { font-size: var(--text-xs); color: var(--color-text-muted); }
+        .detail__loading { text-align: center; padding: var(--space-10); }
+        .detail__spinner { width: 32px; height: 32px; border: 3px solid var(--color-border); border-top-color: var(--color-accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto var(--space-4); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .detail__error { text-align: center; padding: var(--space-10); }
+        .detail__meta-list { list-style: none; padding: 0; }
+        .detail__meta-item { display: flex; justify-content: space-between; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-light); font-size: var(--text-sm); }
+        .detail__meta-label { color: var(--color-text-muted); }
+        .detail__meta-value { font-weight: var(--weight-medium); color: var(--color-text); text-align: right; max-width: 60%; }
+        .detail__deadline { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--weight-medium); margin-bottom: var(--space-3); }
+        .detail__deadline--open { background: #d1fae5; color: #065f46; }
+        .detail__deadline--closing-soon { background: #fef3c7; color: #92400e; }
+        .detail__deadline--closed { background: #fee2e2; color: #991b1b; }
+        .detail__deadline--upcoming { background: #dbeafe; color: #1e40af; }
+        .detail__deadline--unknown { background: var(--color-bg-warm); color: var(--color-text-muted); }
+        .detail__source-primary { border: 2px solid var(--color-accent); }
+        .detail__disclaimer { padding: var(--space-4); background: var(--color-bg-warm); border-radius: var(--radius-md); border: 1px solid var(--color-border-light); }
+        .detail__disclaimer p { font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="detail" id="detail-page">
+    <header class="detail__header">
+        <div class="detail__header-inner">
+            <a href="/find-opportunities" class="detail__back">← Back to results</a>
+            <div id="detail-content">
+                <div class="detail__loading">
+                    <div class="detail__spinner"></div>
+                    <p>Loading opportunity details...</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="detail__body" id="detail-body">
+        <!-- Populated by JS -->
+    </div>
+</div>
+
+<script type="module">
+    import { api } from '/frontend/js/core/api.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('slug');
+    const contentEl = document.getElementById('detail-content');
+    const bodyEl = document.getElementById('detail-body');
+
+    function classifyDeadline(opp) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const closing = opp.application_closing_date ? new Date(opp.application_closing_date + 'T00:00:00') : null;
+        const opening = opp.application_opening_date ? new Date(opp.application_opening_date + 'T00:00:00') : null;
+
+        if (!closing && !opening && !opp.exam_date) {
+            return { status: 'unknown', label: 'Dates not announced', detail: 'Check the official website for updates.' };
+        }
+
+        if (closing) {
+            const diff = Math.ceil((closing - today) / (1000 * 60 * 60 * 24));
+            if (diff < 0) return { status: 'closed', label: 'Closed', detail: `Closed on ${opp.application_closing_date}` };
+            if (diff === 0) return { status: 'closing-soon', label: 'Closing today', detail: 'Last day to apply!' };
+            if (diff <= 7) return { status: 'closing-soon', label: `Closes in ${diff} day${diff !== 1 ? 's' : ''}`, detail: `Deadline: ${opp.application_closing_date}` };
+            if (opening && today < opening) return { status: 'upcoming', label: 'Upcoming', detail: `Opens on ${opp.application_opening_date}` };
+            return { status: 'open', label: 'Open', detail: `Closes on ${opp.application_closing_date} (${diff} days left)` };
+        }
+
+        if (opening && today < opening) return { status: 'upcoming', label: 'Upcoming', detail: `Opens on ${opp.application_opening_date}` };
+        if (opp.exam_date) return { status: 'open', label: 'Exam scheduled', detail: `Exam: ${opp.exam_date}` };
+
+        return { status: 'unknown', label: 'Dates not available', detail: 'Check the official website.' };
+    }
+
+    if (!slug) {
+        contentEl.innerHTML = '<p style="color: rgba(255,255,255,0.6);">No opportunity specified.</p>';
+        bodyEl.innerHTML = '<div class="detail__error"><p>Please go back and select an opportunity.</p></div>';
+    } else {
+        try {
+            const opp = await api.getOpportunity(slug);
+
+            if (!opp) {
+                contentEl.innerHTML = '<p style="color: rgba(255,255,255,0.6);">Opportunity not found.</p>';
+                bodyEl.innerHTML = '<div class="detail__error"><p>This opportunity could not be found.</p></div>';
+                return;
+            }
+
+            const category = opp.category?.slug || 'exams';
+            const categoryName = opp.category?.name || 'Exams';
+            const title = opp.name || opp.title || 'Untitled';
+            const org = opp.source_organization || '';
+            const desc = opp.description || '';
+            const fullDesc = opp.full_description || desc;
+            const isDemo = opp.is_demo;
+            const deadline = classifyDeadline(opp);
+
+            // Header
+            contentEl.innerHTML = `
+                <div class="detail__badge-row">
+                    <span class="badge badge--${category} badge--sm">${categoryName}</span>
+                    ${isDemo ? '<span class="badge badge--demo badge--sm">Demo</span>' : ''}
+                </div>
+                <h1 class="detail__title">${title}</h1>
+                <p class="detail__org">${org}</p>
+            `;
+
+            let bodyHTML = '';
+
+            // ── Deadline Banner ──
+            bodyHTML += `
+                <div class="detail__deadline detail__deadline--${deadline.status}">
+                    <span>${deadline.label}</span>
+                    <span style="opacity: 0.7;">— ${deadline.detail}</span>
+                </div>
+            `;
+
+            // ── Overview ──
+            bodyHTML += `
+                <div class="detail__section">
+                    <h2 class="detail__section-title">Overview</h2>
+                    <p class="detail__text">${fullDesc}</p>
+                    ${opp.target_beneficiaries ? `<p class="detail__text" style="margin-top: var(--space-3);"><strong>Target beneficiaries:</strong> ${opp.target_beneficiaries}</p>` : ''}
+                    ${opp.scope ? `<p class="detail__text"><strong>Scope:</strong> ${opp.scope.charAt(0).toUpperCase() + opp.scope.slice(1)}</p>` : ''}
+                </div>
+            `;
+
+            // ── Benefits ──
+            if (opp.benefits) {
+                bodyHTML += `
+                    <div class="detail__section">
+                        <h2 class="detail__section-title">Benefits</h2>
+                        <p class="detail__text">${opp.benefits}</p>
+                    </div>
+                `;
+            }
+
+            // ── Important Dates ──
+            const dates = [];
+            if (opp.application_opening_date) dates.push({ label: 'Applications Open', value: opp.application_opening_date });
+            if (opp.application_closing_date) dates.push({ label: 'Applications Close', value: opp.application_closing_date });
+            if (opp.exam_date) dates.push({ label: 'Exam Date', value: opp.exam_date });
+
+            if (dates.length > 0) {
+                bodyHTML += `
+                    <div class="detail__section">
+                        <h2 class="detail__section-title">Important Dates</h2>
+                        <ul class="detail__meta-list">
+                            ${dates.map(d => `
+                                <li class="detail__meta-item">
+                                    <span class="detail__meta-label">${d.label}</span>
+                                    <span class="detail__meta-value">${d.value}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // ── Required Documents ──
+            if (opp.documents && opp.documents.length > 0) {
+                bodyHTML += `
+                    <div class="detail__section">
+                        <h2 class="detail__section-title">Required Documents</h2>
+                        <ul class="detail__meta-list">
+                            ${opp.documents.map(d => `
+                                <li class="detail__meta-item">
+                                    <span class="detail__meta-label">${d.name}</span>
+                                    <span class="detail__meta-value">${d.is_mandatory ? 'Required' : 'Optional'}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // ── How to Apply ──
+            if (opp.application_process || opp.application_url) {
+                bodyHTML += `
+                    <div class="detail__section">
+                        <h2 class="detail__section-title">How to Apply</h2>
+                        ${opp.application_process ? `<p class="detail__text">${opp.application_process}</p>` : ''}
+                        ${opp.application_url ? `<a href="${opp.application_url}" target="_blank" rel="noopener noreferrer" class="btn btn--primary" style="margin-top: var(--space-3);">Apply Now →</a>` : ''}
+                    </div>
+                `;
+            }
+
+            // ── Official Sources ──
+            const sources = opp.official_sources || [];
+            const allSources = [...sources];
+            if (opp.official_website_url && !allSources.find(s => s.url === opp.official_website_url)) {
+                allSources.unshift({ label: 'Official Website', url: opp.official_website_url, type: 'website', is_primary: true });
+            }
+            if (opp.application_url && !allSources.find(s => s.url === opp.application_url)) {
+                allSources.push({ label: 'Application Portal', url: opp.application_url, type: 'application' });
+            }
+            if (opp.official_notification_url && !allSources.find(s => s.url === opp.official_notification_url)) {
+                allSources.push({ label: 'Official Notification', url: opp.official_notification_url, type: 'notification' });
+            }
+
+            if (allSources.length > 0) {
+                bodyHTML += `
+                    <div class="detail__section">
+                        <h2 class="detail__section-title">Official Sources</h2>
+                        <p class="detail__text" style="margin-bottom: var(--space-4);">Always verify information with official sources.</p>
+                        ${allSources.map(s => `
+                            <div class="detail__source-card ${s.is_primary ? 'detail__source-primary' : ''}">
+                                <div>
+                                    <div class="detail__source-label">${s.label || s.type || 'Official Source'}</div>
+                                    <div class="detail__source-type">${s.type || 'link'}</div>
+                                </div>
+                                <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">Visit →</a>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // ── Verification ──
+            if (opp.verification_status || opp.last_verified_date) {
+                bodyHTML += `
+                    <div class="detail__section">
+                        <h2 class="detail__section-title">Verification</h2>
+                        <ul class="detail__meta-list">
+                            ${opp.verification_status ? `<li class="detail__meta-item"><span class="detail__meta-label">Status</span><span class="detail__meta-value">${opp.verification_status}</span></li>` : ''}
+                            ${opp.last_verified_date ? `<li class="detail__meta-item"><span class="detail__meta-label">Last Verified</span><span class="detail__meta-value">${opp.last_verified_date}</span></li>` : ''}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // ── Tags ──
+            if (opp.tags && opp.tags.length > 0) {
+                bodyHTML += `
+                    <div class="detail__section">
+                        <h2 class="detail__section-title">Tags</h2>
+                        <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+                            ${opp.tags.map(t => `<span class="badge badge--sm">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ── Disclaimer ──
+            bodyHTML += `
+                <div class="detail__section detail__disclaimer">
+                    <p>
+                        This information is for discovery purposes only. Always check the official notification and website for the most accurate and up-to-date information. ${isDemo ? 'This is demo data and may not reflect real opportunities.' : ''}
+                    </p>
+                </div>
+            `;
+
+            bodyEl.innerHTML = bodyHTML;
+
+        } catch (err) {
+            console.error('Failed to load opportunity:', err);
+            contentEl.innerHTML = '<p style="color: rgba(255,255,255,0.6);">Error loading opportunity.</p>';
+            bodyEl.innerHTML = `
+                <div class="detail__error">
+                    <h2>Could not load opportunity</h2>
+                    <p>${err.message || 'An unexpected error occurred.'}</p>
+                    <a href="/find-opportunities" class="btn btn--primary" style="margin-top: var(--space-4);">Back to Results</a>
+                </div>
+            `;
+        }
+    }
+</script>
+
+</body>
+</html>

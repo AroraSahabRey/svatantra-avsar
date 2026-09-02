@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Edit Profile — स्वतंत्र AVSAR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/frontend/css/base.css">
+    <link rel="stylesheet" href="/static/user.css">
+</head>
+<body>
+    <div class="dashboard-page">
+        <h1>Edit Profile</h1>
+        <p class="welcome"><a href="/dashboard" style="color:var(--color-accent); text-decoration:none">Back to Dashboard</a></p>
+
+        <div id="error-msg" class="error-msg"></div>
+        <div id="success-msg" class="toast success" style="position:static; display:none; margin-bottom:1rem"></div>
+
+        <form id="profile-form" class="dash-card u-max-w-form">
+            <h2>Interests</h2>
+            <div class="form-group u-mt-lg">
+                <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                    <input type="checkbox" name="interests" value="exams"> Competitive Exams
+                </label>
+                <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                    <input type="checkbox" name="interests" value="schemes"> Government Schemes
+                </label>
+                <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                    <input type="checkbox" name="interests" value="business"> Business Opportunities
+                </label>
+            </div>
+
+            <h2>Personal Information</h2>
+            <div class="form-group">
+                <label for="date_of_birth">Date of Birth</label>
+                <input type="date" id="date_of_birth" name="date_of_birth">
+            </div>
+            <div class="form-group">
+                <label for="state">State</label>
+                <select id="state" name="state">
+                    <option value="">Select state</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="education_level">Education Level</label>
+                <select id="education_level" name="education_level">
+                    <option value="">Select education level</option>
+                    <option value="below_10th">Below 10th</option>
+                    <option value="10th">10th</option>
+                    <option value="12th">12th</option>
+                    <option value="diploma">Diploma</option>
+                    <option value="undergraduate">Undergraduate</option>
+                    <option value="graduate">Graduate</option>
+                    <option value="postgraduate">Postgraduate</option>
+                    <option value="doctorate">Doctorate</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="">Select category</option>
+                    <option value="general">General</option>
+                    <option value="obc">OBC</option>
+                    <option value="sc">SC</option>
+                    <option value="st">ST</option>
+                    <option value="ews">EWS</option>
+                    <option value="ph">PH</option>
+                    <option value="ex_servicemen">Ex-Servicemen</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="employment_status">Employment Status</label>
+                <select id="employment_status" name="employment_status">
+                    <option value="">Select employment status</option>
+                    <option value="student">Student</option>
+                    <option value="employed">Employed</option>
+                    <option value="self_employed">Self Employed</option>
+                    <option value="business_owner">Business Owner</option>
+                    <option value="looking_for_work">Looking for Work</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <h2 style="margin-top:1.5rem">Business Information</h2>
+            <div class="form-group">
+                <label style="display:flex; gap:0.5rem; align-items:center; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                    <input type="checkbox" id="has_business" name="has_business">
+                    I have a business
+                </label>
+            </div>
+            <div id="business-fields" style="display:none">
+                <div class="form-group">
+                    <label for="business_stage">Business Stage</label>
+                    <select id="business_stage" name="business_stage">
+                        <option value="">Select stage</option>
+                        <option value="exploring">Exploring</option>
+                        <option value="planning">Planning</option>
+                        <option value="launching">Launching</option>
+                        <option value="operating">Operating</option>
+                        <option value="expanding">Expanding</option>
+                        <option value="scaling">Scaling</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="business_capital">Investment Capacity</label>
+                    <select id="business_capital" name="business_capital">
+                        <option value="">Select capital range</option>
+                        <option value="under_1l">Under 1 Lakh</option>
+                        <option value="1l_5l">1-5 Lakh</option>
+                        <option value="5l_10l">5-10 Lakh</option>
+                        <option value="10l_25l">10-25 Lakh</option>
+                        <option value="25l_plus">Above 25 Lakh</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Industry Interests</label>
+                    <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.3rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                        <input type="checkbox" name="business_industries" value="food"> Food & Agriculture
+                    </label>
+                    <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.3rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                        <input type="checkbox" name="business_industries" value="technology"> Technology
+                    </label>
+                    <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.3rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                        <input type="checkbox" name="business_industries" value="retail"> Retail
+                    </label>
+                    <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.3rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                        <input type="checkbox" name="business_industries" value="manufacturing"> Manufacturing
+                    </label>
+                    <label style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.3rem; text-transform:none; letter-spacing:normal; font-family:inherit; font-size:var(--text-sm)">
+                        <input type="checkbox" name="business_industries" value="services"> Services
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary u-mt-lg">Save Profile</button>
+        </form>
+
+        <div class="settings-section u-max-w-form">
+            <div class="dash-card">
+                <h2>Change Password</h2>
+                <div id="password-error" class="error-msg"></div>
+                <div id="password-success" class="toast success" style="position:static; display:none; margin-bottom:1rem"></div>
+                <form id="password-form">
+                    <div class="form-group">
+                        <label for="current-password">Current Password</label>
+                        <input type="password" id="current-password" required autocomplete="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-password">New Password</label>
+                        <input type="password" id="new-password" required autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-new-password">Confirm New Password</label>
+                        <input type="password" id="confirm-new-password" required autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Change Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const hasBusiness = document.getElementById('has_business');
+        const bizFields = document.getElementById('business-fields');
+        if (hasBusiness && bizFields) {
+            hasBusiness.addEventListener('change', () => {
+                bizFields.style.display = hasBusiness.checked ? 'block' : 'none';
+            });
+        }
+    </script>
+    <script src="/static/user.js"></script>
+</body>
+</html>

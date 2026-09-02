@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — स्वतंत्र AVSAR</title>
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .login-card { background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: 40px; width: 100%; max-width: 400px; }
+        .login-card h1 { font-family: 'Oswald', sans-serif; font-size: 24px; color: #0f172a; margin-bottom: 8px; }
+        .login-card p { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: #c2410c; box-shadow: 0 0 0 2px rgba(194,65,12,.15); }
+        .btn { display: block; width: 100%; padding: 10px; background: #c2410c; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn:hover { background: #9a3412; }
+        .error { color: #dc2626; font-size: 13px; margin-top: 8px; display: none; }
+        .spinner { display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h1>स्वतंत्र AVSAR</h1>
+        <p>Admin Dashboard</p>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn" id="loginBtn">Sign In</button>
+            <div class="error" id="error"></div>
+        </form>
+    </div>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const errorEl = document.getElementById('error');
+            btn.textContent = 'Signing in...';
+            btn.disabled = true;
+            errorEl.style.display = 'none';
+
+            try {
+                const resp = await fetch('/api/admin/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value,
+                    }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    throw new Error(data.detail || 'Login failed');
+                }
+                localStorage.setItem('ioe_admin_token', data.access_token);
+                localStorage.setItem('ioe_admin_user', JSON.stringify(data.user));
+                window.location.href = '/admin';
+            } catch (err) {
+                errorEl.textContent = err.message;
+                errorEl.style.display = 'block';
+            } finally {
+                btn.textContent = 'Sign In';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

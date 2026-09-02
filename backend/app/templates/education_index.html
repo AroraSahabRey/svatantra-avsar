@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="seo-content">
+    <h1 class="reveal-text">Opportunities by Education Level</h1>
+    <p class="reveal-light">Find government exams, schemes, and business opportunities based on your education level.</p>
+
+    <div class="seo-grid">
+        {% for key, level in levels.items() %}
+        <div class="seo-card reveal-text delay-{{ loop.index }}">
+            <h3 class="seo-card__title"><a href="/education/{{ key }}">{{ level.name }}</a></h3>
+            <p class="seo-card__desc">{{ level.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <section style="text-align: center; margin-top: var(--space-8);" class="reveal-fade">
+        <a href="/find-opportunities" class="seo-cta">Check Your Eligibility →</a>
+    </section>
+</div>
+{% endblock %}

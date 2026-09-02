@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Your Opportunities — स्वतंत्र AVSAR</title>
+    <meta name="description" content="Tell us about yourself and discover competitive exams, government schemes, and business opportunities tailored to your profile.">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/frontend/css/base.css">
+    <link rel="stylesheet" href="/frontend/css/typography.css">
+    <link rel="stylesheet" href="/frontend/css/layout.css">
+    <link rel="stylesheet" href="/frontend/css/components/buttons.css">
+    <link rel="stylesheet" href="/frontend/css/components/badges.css">
+    <link rel="stylesheet" href="/frontend/css/animations.css">
+    <link rel="stylesheet" href="/frontend/css/responsive.css">
+    <link rel="stylesheet" href="/frontend/css/utilities.css">
+    <link rel="stylesheet" href="/frontend/css/pages/onboarding.css">
+    <link rel="stylesheet" href="/frontend/css/pages/results.css">
+    <style>
+    /* ── Video Hero Masthead ── */
+    .onboarding-hero { position: relative; overflow: hidden; min-height: 35vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--space-16) var(--space-6) var(--space-12); background: #1a2e2a; }
+    @media (min-width: 810px) { .onboarding-hero { min-height: 40vh; padding: var(--space-20) var(--space-8) var(--space-16); } }
+    .onboarding-hero__video { position: absolute; top: 50%; left: 50%; min-width: 100%; min-height: 100%; width: auto; height: auto; transform: translate(-50%, -50%); object-fit: cover; z-index: 0; }
+    .onboarding-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(70, 151, 141, 0.01) 0%, rgba(135, 189, 104, 0.01) 100%); pointer-events: none; z-index: 1; }
+    .onboarding-hero::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: linear-gradient(to top, #0a0f1e 0%, transparent 100%); pointer-events: none; z-index: 1; }
+    .onboarding-hero__title { font-family: 'Libre Baskerville', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; line-height: 1.1; color: #ffffff; margin-bottom: var(--space-3); position: relative; z-index: 2; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25); letter-spacing: -0.02em; }
+    .onboarding-hero__sub { font-family: 'Inter', sans-serif; font-size: clamp(0.9rem, 1.8vw, 1.05rem); color: rgba(255, 255, 255, 0.9); max-width: 500px; margin: 0 auto; line-height: 1.6; position: relative; z-index: 2; }
+    .onboarding-hero__rule { width: 50px; height: 2px; background: linear-gradient(90deg, #DC7E52, #faaf51); margin: var(--space-5) auto 0; position: relative; z-index: 2; border-radius: 9999px; }
+    </style>
+</head>
+<body>
+
+<!-- Video Hero Masthead -->
+<div class="onboarding-hero">
+    <video class="onboarding-hero__video" autoplay muted loop playsinline>
+        <source src="/frontend/assets/images/india-bg.mp4" type="video/mp4">
+    </video>
+    <h1 class="onboarding-hero__title">Find Your Opportunities</h1>
+    <p class="onboarding-hero__sub">Answer a few questions and discover exams, schemes & business opportunities matched to you.</p>
+    <div class="onboarding-hero__rule"></div>
+</div>
+
+<div class="onboarding" id="app">
+
+    <!-- Header -->
+    <header class="onboarding__header">
+        <div class="onboarding__header-inner">
+            <a href="/" class="onboarding__logo">
+                <span class="navbar__logo-mark" style="width: 22px; height: 22px; font-size: 10px;">SA</span>
+                <span class="navbar__logo-brand">स्वतंत्र</span> AVSAR
+            </a>
+            <span class="onboarding__progress-text" id="progress-text">Step 1 of 6</span>
+        </div>
+        <div class="onboarding__progress-bar">
+            <div class="onboarding__progress-fill" id="progress-fill" style="width: 16.6%"></div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="onboarding__main">
+        <div class="onboarding__content">
+
+            <!-- ═══════ STEP 1: What are you looking for? ═══════ -->
+            <div class="step step--active" data-step="interests" role="group" aria-labelledby="q-interests">
+                <p class="step__eyebrow">Step 1</p>
+                <h1 class="step__question" id="q-interests">What opportunities are you looking for?</h1>
+                <p class="step__hint">Select all that interest you. We'll tailor the experience based on your choices.</p>
+
+                <div class="option-grid" role="group" aria-label="Opportunity categories">
+                    <label class="option-card option-card--checkbox" data-field="interests" data-value="exams" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__icon" aria-hidden="true">📝</span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Competitive Exams</span>
+                            <span class="option-card__desc">Find exams that may match your age, education and profile.</span>
+                        </span>
+                    </label>
+                    <label class="option-card option-card--checkbox" data-field="interests" data-value="schemes" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__icon" aria-hidden="true">🏛️</span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Government Schemes</span>
+                            <span class="option-card__desc">Discover government programs that may be relevant to you.</span>
+                        </span>
+                    </label>
+                    <label class="option-card option-card--checkbox" data-field="interests" data-value="business" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__icon" aria-hidden="true">💼</span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Business Opportunities</span>
+                            <span class="option-card__desc">Explore business opportunities and potentially relevant government support.</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="privacy-note">
+                    <span class="privacy-note__icon" aria-hidden="true">🔒</span>
+                    <p class="privacy-note__text">We only ask for information needed to find relevant opportunities. We will never ask for government IDs just to explore opportunities.</p>
+                </div>
+            </div>
+
+            <!-- ═══════ STEP 2: Age ═══════ -->
+            <div class="step" data-step="age" role="group" aria-labelledby="q-age">
+                <p class="step__eyebrow">Step 2</p>
+                <h1 class="step__question" id="q-age">When were you born?</h1>
+                <p class="step__hint">Your age helps determine eligibility for exams and schemes with age requirements.</p>
+
+                <div style="max-width: 320px;">
+                    <div class="form-group">
+                        <label class="form-label form-label--required" for="dob-input">Date of birth</label>
+                        <input type="date" id="dob-input" class="form-input" data-field="dateOfBirth" aria-describedby="dob-help" max="2010-01-01" min="1940-01-01">
+                        <span class="form-help" id="dob-help">Your information stays on your device.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ STEP 3: Location ═══════ -->
+            <div class="step" data-step="state" role="group" aria-labelledby="q-state">
+                <p class="step__eyebrow">Step 3</p>
+                <h1 class="step__question" id="q-state">Where are you from?</h1>
+                <p class="step__hint">Some opportunities are specific to certain states or regions.</p>
+
+                <div class="select-search">
+                    <input type="text" class="select-search__input" id="state-search" placeholder="Search your state..." autocomplete="off" aria-label="Search state" aria-describedby="state-list">
+                    <div class="select-search__list" id="state-list" role="listbox" aria-label="States"></div>
+                </div>
+                <input type="hidden" data-field="state" id="state-value">
+            </div>
+
+            <!-- ═══════ STEP 4: Education ═══════ -->
+            <div class="step" data-step="education" role="group" aria-labelledby="q-education">
+                <p class="step__eyebrow">Step 4</p>
+                <h1 class="step__question" id="q-education">What's your highest level of education?</h1>
+                <p class="step__hint">This helps identify exams and opportunities that match your qualification.</p>
+
+                <div class="option-grid" role="group" aria-label="Education level">
+                    <div class="option-card" data-field="education" data-value="below_10th" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Below 10th</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="education" data-value="10th" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">10th Pass</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="education" data-value="12th" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">12th Pass</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="education" data-value="diploma" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Diploma</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="education" data-value="undergraduate" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Undergraduate</span>
+                            <span class="option-card__desc">Currently pursuing or completed bachelor's degree</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="education" data-value="graduate" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Graduate</span>
+                            <span class="option-card__desc">Bachelor's degree or equivalent</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="education" data-value="postgraduate" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Postgraduate</span>
+                            <span class="option-card__desc">Master's degree or equivalent</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="education" data-value="doctorate" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Doctorate</span>
+                            <span class="option-card__desc">PhD or equivalent</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ STEP 5: Category ═══════ -->
+            <div class="step" data-step="category" role="group" aria-labelledby="q-category">
+                <p class="step__eyebrow">Step 5</p>
+                <h1 class="step__question" id="q-category">What is your category?</h1>
+                <p class="step__hint">Some government schemes and exam reservations are based on category. This is optional.</p>
+
+                <div class="option-grid option-grid--2col" role="group" aria-label="Category">
+                    <div class="option-card" data-field="category" data-value="general" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content"><span class="option-card__title">General</span></span>
+                    </div>
+                    <div class="option-card" data-field="category" data-value="obc" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content"><span class="option-card__title">OBC</span></span>
+                    </div>
+                    <div class="option-card" data-field="category" data-value="sc" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content"><span class="option-card__title">SC</span></span>
+                    </div>
+                    <div class="option-card" data-field="category" data-value="st" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content"><span class="option-card__title">ST</span></span>
+                    </div>
+                    <div class="option-card" data-field="category" data-value="ews" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content"><span class="option-card__title">EWS</span></span>
+                    </div>
+                    <div class="option-card" data-field="category" data-value="ph" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content"><span class="option-card__title">Persons with Disabilities</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ STEP 6: Employment ═══════ -->
+            <div class="step" data-step="employment" role="group" aria-labelledby="q-employment">
+                <p class="step__eyebrow">Step 6</p>
+                <h1 class="step__question" id="q-employment">What's your current employment status?</h1>
+                <p class="step__hint">This helps us understand your context for better recommendations.</p>
+
+                <div class="option-grid" role="group" aria-label="Employment status">
+                    <div class="option-card" data-field="employmentStatus" data-value="student" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Student</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="employmentStatus" data-value="employed" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Employed</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="employmentStatus" data-value="self_employed" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Self-employed</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="employmentStatus" data-value="business_owner" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Business owner</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="employmentStatus" data-value="looking_for_work" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Looking for work</span>
+                        </span>
+                    </div>
+                    <div class="option-card" data-field="employmentStatus" data-value="other" tabindex="0">
+                        <span class="option-card__check" aria-hidden="true"></span>
+                        <span class="option-card__content">
+                            <span class="option-card__title">Other</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ STEP 6b: Business (conditional) ═══════ -->
+            <div class="step" data-step="business" role="group" aria-labelledby="q-business">
+                <p class="step__eyebrow">Business Profile</p>
+                <h1 class="step__question" id="q-business">Tell us about your business interests</h1>
+                <p class="step__hint">This helps us find relevant government schemes and support programs for businesses.</p>
+
+                <div style="margin-bottom: var(--space-8);">
+                    <p class="form-label" style="margin-bottom: var(--space-3);">Business stage</p>
+                    <div class="option-grid" role="group" aria-label="Business stage">
+                        <div class="option-card" data-field="businessStage" data-value="exploring" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">Just exploring</span>
+                                <span class="option-card__desc">Thinking about starting a business</span>
+                            </span>
+                        </div>
+                        <div class="option-card" data-field="businessStage" data-value="planning" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">Planning to start</span>
+                                <span class="option-card__desc">Have a business idea in mind</span>
+                            </span>
+                        </div>
+                        <div class="option-card" data-field="businessStage" data-value="operating" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">Already operating</span>
+                                <span class="option-card__desc">Have an existing business</span>
+                            </span>
+                        </div>
+                        <div class="option-card" data-field="businessStage" data-value="expanding" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">Looking to expand</span>
+                                <span class="option-card__desc">Want to grow my business</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: var(--space-8);">
+                    <p class="form-label" style="margin-bottom: var(--space-3);">Industry interests (select all that apply)</p>
+                    <div class="option-grid option-grid--2col" role="group" aria-label="Industry interests">
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="food" tabindex="0">Food & Agriculture</div>
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="manufacturing" tabindex="0">Manufacturing</div>
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="retail" tabindex="0">Retail & Trading</div>
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="services" tabindex="0">Services</div>
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="technology" tabindex="0">Technology</div>
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="education" tabindex="0">Education</div>
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="healthcare" tabindex="0">Healthcare</div>
+                        <div class="option-compact option-card--checkbox" data-field="businessIndustries" data-value="other" tabindex="0">Other</div>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="form-label" style="margin-bottom: var(--space-3);">Approximate investment range</p>
+                    <div class="option-grid" role="group" aria-label="Investment range">
+                        <div class="option-card" data-field="businessCapital" data-value="under_1l" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">Under ₹1 lakh</span>
+                            </span>
+                        </div>
+                        <div class="option-card" data-field="businessCapital" data-value="1l_5l" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">₹1–5 lakh</span>
+                            </span>
+                        </div>
+                        <div class="option-card" data-field="businessCapital" data-value="5l_10l" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">₹5–10 lakh</span>
+                            </span>
+                        </div>
+                        <div class="option-card" data-field="businessCapital" data-value="10l_25l" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">₹10–25 lakh</span>
+                            </span>
+                        </div>
+                        <div class="option-card" data-field="businessCapital" data-value="25l_plus" tabindex="0">
+                            <span class="option-card__check" aria-hidden="true"></span>
+                            <span class="option-card__content">
+                                <span class="option-card__title">₹25 lakh+</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══════ REVIEW STEP ═══════ -->
+            <div class="step" data-step="review" role="group" aria-labelledby="q-review">
+                <div class="review">
+                    <div class="review__header">
+                        <p class="step__eyebrow">Review</p>
+                        <h1 class="step__question" id="q-review">Here's what we know about you.</h1>
+                        <p class="step__hint">Review your information before we find your matches.</p>
+                    </div>
+
+                    <div class="review__group">
+                        <p class="review__group-title">Interests</p>
+                        <div class="review__item">
+                            <span class="review__item-label">Looking for</span>
+                            <span class="review__item-value" id="review-interests">—</span>
+                        </div>
+                    </div>
+
+                    <div class="review__group">
+                        <p class="review__group-title">Personal</p>
+                        <div class="review__item">
+                            <span class="review__item-label">Age</span>
+                            <span class="review__item-value" id="review-age">—</span>
+                        </div>
+                        <div class="review__item">
+                            <span class="review__item-label">State</span>
+                            <span class="review__item-value" id="review-state">—</span>
+                        </div>
+                        <div class="review__item">
+                            <span class="review__item-label">Education</span>
+                            <span class="review__item-value" id="review-education">—</span>
+                        </div>
+                        <div class="review__item">
+                            <span class="review__item-label">Category</span>
+                            <span class="review__item-value" id="review-category">—</span>
+                        </div>
+                        <div class="review__item">
+                            <span class="review__item-label">Employment</span>
+                            <span class="review__item-value" id="review-employment">—</span>
+                        </div>
+                    </div>
+
+                    <div class="review__group" id="review-business-group" style="display: none;">
+                        <p class="review__group-title">Business</p>
+                        <div class="review__item">
+                            <span class="review__item-label">Stage</span>
+                            <span class="review__item-value" id="review-business-stage">—</span>
+                        </div>
+                        <div class="review__item">
+                            <span class="review__item-label">Industries</span>
+                            <span class="review__item-value" id="review-business-industries">—</span>
+                        </div>
+                        <div class="review__item">
+                            <span class="review__item-label">Investment</span>
+                            <span class="review__item-value" id="review-business-capital">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Bottom actions -->
+    <div class="onboarding__actions" id="actions-bar">
+        <div class="onboarding__actions-inner">
+            <button class="btn btn--secondary onboarding__back" id="btn-back" aria-label="Go back" style="display: none;">←</button>
+            <button class="btn btn--primary" id="btn-continue">Continue →</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     RESULTS PAGE (hidden initially)
+     ═══════════════════════════════════════════ -->
+<div class="results" id="results-page" style="display: none;">
+    <header class="results__header">
+        <div class="results__header-inner">
+            <a href="/" class="results__back">← Back to home</a>
+            <div class="results__demo-badge" id="demo-badge">⚡ Demo Results — Not real eligibility data</div>
+            <h1 class="results__title">Your opportunities</h1>
+            <p class="results__subtitle">Based on your profile, here are some opportunities that might match you.</p>
+
+            <div class="results__stats">
+                <div class="results__stat">
+                    <span class="results__stat-value" id="stat-exams">0</span>
+                    <span class="results__stat-label">Exams</span>
+                </div>
+                <div class="results__stat">
+                    <span class="results__stat-value" id="stat-schemes">0</span>
+                    <span class="results__stat-label">Schemes</span>
+                </div>
+                <div class="results__stat">
+                    <span class="results__stat-value" id="stat-business">0</span>
+                    <span class="results__stat-label">Business</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="results__filters">
+        <div class="results__filters-inner">
+            <div class="results__tabs" role="tablist" aria-label="Filter results">
+                <button class="results__tab results__tab--active" role="tab" data-filter="all" aria-selected="true">All</button>
+                <button class="results__tab" role="tab" data-filter="exams" aria-selected="false">Exams <span class="results__tab-count" id="tab-count-exams">0</span></button>
+                <button class="results__tab" role="tab" data-filter="schemes" aria-selected="false">Schemes <span class="results__tab-count" id="tab-count-schemes">0</span></button>
+                <button class="results__tab" role="tab" data-filter="business" aria-selected="false">Business <span class="results__tab-count" id="tab-count-business">0</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="results-loading" style="display: none;"></div>
+    <div class="results__list" id="results-list" role="tabpanel"></div>
+    <div id="results-completeness"></div>
+    <div id="results-follow-ups"></div>
+</div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { setMode } from '/frontend/js/core/config.js';
+        import { OnboardingEngine } from '/frontend/js/pages/onboarding.js';
+        import { renderResults } from '/frontend/js/pages/results.js';
+
+        // Check for ?mode=api in URL
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'api') {
+            setMode('api');
+        }
+
+        const engine = new OnboardingEngine({
+            onComplete: (profile) => {
+                document.getElementById('app').style.display = 'none';
+                document.getElementById('results-page').style.display = 'block';
+                window.scrollTo(0, 0);
+                renderResults(profile);
+            }
+        });
+    </script>
+</body>
+</html>

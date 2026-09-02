@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sign In — स्वतंत्र AVSAR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/frontend/css/base.css">
+    <link rel="stylesheet" href="/static/user.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div style="text-align:center; margin-bottom:1.5rem">
+                <a href="/" style="color:var(--color-text-muted); text-decoration:none; font-family:var(--font-heading); font-size:var(--text-xs); letter-spacing:var(--tracking-widest); text-transform:uppercase">स्वतंत्र AVSAR</a>
+            </div>
+            <h1>Sign In</h1>
+            <p class="subtitle">Access your profile and saved opportunities</p>
+
+            <div id="error-msg" class="error-msg"></div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+
+            <div class="footer-link">
+                Don't have an account? <a href="/register">Create one</a>
+            </div>
+        </div>
+    </div>
+    <script src="/static/user.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Dashboard — स्वतंत्र AVSAR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/frontend/css/base.css">
+    <link rel="stylesheet" href="/static/user.css">
+</head>
+<body>
+    <div id="dashboard-page" class="dashboard-page">
+        <h1>Dashboard</h1>
+        <p class="welcome">Welcome, <span id="user-name">...</span></p>
+
+        <div class="quick-actions">
+            <a href="/find-opportunities" class="quick-action">
+                <span class="quick-action-icon">&#9906;</span>
+                <span>Find Opportunities</span>
+            </a>
+            <a href="/saved" class="quick-action">
+                <span class="quick-action-icon">&#9734;</span>
+                <span>Saved <span id="saved-count-qa" class="badge badge--sm">0</span></span>
+            </a>
+            <a href="/profile" class="quick-action">
+                <span class="quick-action-icon">&#9775;</span>
+                <span>Edit Profile</span>
+            </a>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dash-card">
+                <h2>Your Profile</h2>
+                <div id="profile-summary">Loading...</div>
+                <div class="u-mt-md">
+                    <a href="/profile" class="btn btn-primary">Edit Profile</a>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <h2>Opportunity Matches</h2>
+                <div id="match-stats">Loading...</div>
+                <div class="u-mt-md">
+                    <a href="/find-opportunities" class="btn btn-primary">Find Opportunities</a>
+                </div>
+            </div>
+
+            <div class="dash-card u-full-width">
+                <div class="u-flex-between" style="margin-bottom:0.75rem">
+                    <h2 style="margin:0">Saved Opportunities <span id="saved-count" class="badge">0</span></h2>
+                    <a href="/saved" id="saved-more-link" class="btn btn-secondary btn-sm hidden">View all</a>
+                </div>
+                <div id="saved-list">Loading...</div>
+                <div class="u-mt-md" id="saved-empty" class="hidden">
+                    <p>You haven't saved any opportunities yet.</p>
+                    <a href="/find-opportunities" class="btn btn-secondary">Browse Opportunities</a>
+                </div>
+            </div>
+
+            <div class="dash-card u-full-width">
+                <h2>Profile Completeness</h2>
+                <div class="completeness-bar">
+                    <div id="completeness-fill" class="fill" style="width: 0%"></div>
+                </div>
+                <div id="completeness-text" style="font-size: var(--text-sm); color: var(--color-text-muted)">Loading...</div>
+                <ul id="missing-fields" style="margin-top: 0.5rem; font-size: var(--text-sm); color: var(--color-text-muted); padding-left: 1.2rem"></ul>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h2>Account Settings</h2>
+            <div class="dash-card">
+                <div class="u-flex-row">
+                    <a href="/profile" class="btn btn-secondary">Edit Profile</a>
+                    <button id="logout-btn" class="btn btn-secondary">Sign Out</button>
+                </div>
+            </div>
+
+            <div class="danger-zone u-mt-lg">
+                <h3>Danger Zone</h3>
+                <p>Permanently delete your account and all associated data. This cannot be undone.</p>
+                <button id="delete-account-btn" class="btn btn-danger">Delete Account</button>
+            </div>
+        </div>
+    </div>
+    <script src="/static/user.js"></script>
+</body>
+</html>

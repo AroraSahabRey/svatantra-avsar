@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opportunities — Admin</title>
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <nav class="admin-sidebar" id="sidebar">
+            <div class="sidebar-header"><a href="/admin" class="sidebar-logo">IOE Admin</a></div>
+            <ul class="sidebar-nav">
+                <li><a href="/admin" class="nav-link">Dashboard</a></li>
+                <li><a href="/admin/opportunities" class="nav-link active">Opportunities</a></li>
+                <li><a href="/admin/guides" class="nav-link">Guides</a></li>
+                <li><a href="/admin/reviews" class="nav-link">Reviews</a></li>
+                <li><a href="/admin/audit" class="nav-link">Audit Log</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo"></div>
+                <button class="btn-logout" onclick="logout()">Sign Out</button>
+            </div>
+        </nav>
+        <main class="admin-main">
+            <header class="admin-header">
+                <h1>Opportunities</h1>
+                <a href="/admin/opportunities/new" class="btn btn-primary">New Opportunity</a>
+            </header>
+            <div class="admin-content">
+                <div class="toolbar">
+                    <input type="text" id="searchInput" placeholder="Search opportunities..." class="search-input">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="exams">Exams</option>
+                        <option value="schemes">Schemes</option>
+                        <option value="business">Business</option>
+                    </select>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="">All Statuses</option>
+                        <option value="draft">Draft</option>
+                        <option value="discovered">Discovered</option>
+                        <option value="needs_review">Needs Review</option>
+                        <option value="verified">Verified</option>
+                        <option value="published">Published</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                    <select id="verifyFilter" class="filter-select">
+                        <option value="">All Verification</option>
+                        <option value="unverified">Unverified</option>
+                        <option value="verified">Verified</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Pipeline</th>
+                                <th>Verification</th>
+                                <th>Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+        </main>
+    </div>
+    <script src="/admin/static/admin.js"></script>
+    <script>
+        requireAuth();
+        let currentPage = 1;
+        const perPage = 20;
+        loadOpportunities();
+        document.getElementById('searchInput').addEventListener('input', debounce(() => { currentPage = 1; loadOpportunities(); }, 300));
+        document.getElementById('categoryFilter').addEventListener('change', () => { currentPage = 1; loadOpportunities(); });
+        document.getElementById('statusFilter').addEventListener('change', () => { currentPage = 1; loadOpportunities(); });
+        document.getElementById('verifyFilter').addEventListener('change', () => { currentPage = 1; loadOpportunities(); });
+
+        async function loadOpportunities() {
+            const params = new URLSearchParams({ page: currentPage, per_page: perPage });
+            const search = document.getElementById('searchInput').value;
+            const cat = document.getElementById('categoryFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const verify = document.getElementById('verifyFilter').value;
+            if (search) params.set('search', search);
+            if (cat) params.set('category', cat);
+            if (status) params.set('pipeline_status', status);
+            if (verify) params.set('verification_status', verify);
+            try {
+                const data = await apiFetch('/api/admin/opportunities?' + params);
+                renderTable(data.items);
+                renderPagination(data.total, data.page, data.per_page);
+            } catch (e) {
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" class="error">Failed to load: ' + e.message + '</td></tr>';
+            }
+        }
+        function renderTable(items) {
+            const tbody = document.getElementById('tableBody');
+            if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No opportunities found.</td></tr>'; return; }
+            tbody.innerHTML = items.map(o => `
+                <tr>
+                    <td><a href="/admin/opportunities/${o.id}" class="link">${escapeHtml(o.name)}</a></td>
+                    <td>${getCategoryFromSlug(o.slug)}</td>
+                    <td><span class="badge badge-${o.pipeline_status}">${o.pipeline_status}</span></td>
+                    <td><span class="badge badge-${o.verification_status}">${o.verification_status}</span></td>
+                    <td class="muted">${timeAgo(o.updated_at)}</td>
+                    <td class="actions">
+                        <a href="/admin/opportunities/${o.id}" class="btn btn-sm">Edit</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        function renderPagination(total, page, pp) {
+            const pages = Math.ceil(total / pp);
+            const el = document.getElementById('pagination');
+            if (pages <= 1) { el.innerHTML = ''; return; }
+            let html = '';
+            if (page > 1) html += `<button onclick="goPage(${page-1})">Prev</button>`;
+            html += `<span>Page ${page} of ${pages} (${total} total)</span>`;
+            if (page < pages) html += `<button onclick="goPage(${page+1})">Next</button>`;
+            el.innerHTML = html;
+        }
+        function goPage(p) { currentPage = p; loadOpportunities(); }
+        function getCategoryFromSlug(slug) {
+            if (!slug) return '';
+            if (slug.includes('pm-') || slug.includes('pradhan') || slug.includes('scheme') || slug.includes('yojana') || slug.includes('ayushman') || slug.includes('kisan') || slug.includes('atal') || slug.includes('sukanya') || slug.includes('digital-india') || slug.includes('one-nation') || slug.includes('swachh') || slug.includes('mitchell') || slug.includes('svanidhi') || slug.includes('jan-dhan')) return 'schemes';
+            if (slug.includes('make-in') || slug.includes('gem-') || slug.includes('msme') || slug.includes('credit-guarantee') || slug.includes('national-small') || slug.includes('food-processing') || slug.includes('national-agriculture') || slug.includes('skill-india') || slug.includes('rashtriya-krishi')) return 'business';
+            return 'exams';
+        }
+    </script>
+</body>
+</html>

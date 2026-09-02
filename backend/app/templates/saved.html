@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Saved Opportunities — स्वतंत्र AVSAR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/frontend/css/base.css">
+    <link rel="stylesheet" href="/static/user.css">
+</head>
+<body>
+    <div class="saved-page">
+        <div class="saved-header">
+            <h1>Saved Opportunities</h1>
+            <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+
+        <div class="saved-filters">
+            <button class="filter-btn active" data-category="">All</button>
+            <button class="filter-btn" data-category="exams">Exams</button>
+            <button class="filter-btn" data-category="schemes">Schemes</button>
+            <button class="filter-btn" data-category="business">Business</button>
+            <select id="sort-select" class="sort-select">
+                <option value="saved_desc">Recently saved</option>
+                <option value="deadline">Deadline</option>
+                <option value="updated_desc">Recently updated</option>
+            </select>
+        </div>
+
+        <div id="saved-results" class="saved-results">Loading...</div>
+
+        <div id="saved-page-empty" class="saved-empty hidden">
+            <p>You haven't saved any opportunities yet.</p>
+            <a href="/find-opportunities" class="btn btn-primary">Find Opportunities</a>
+        </div>
+
+        <div id="saved-pagination" class="saved-pagination hidden">
+            <button id="prev-page" class="btn btn-secondary" disabled>Previous</button>
+            <span id="page-info"></span>
+            <button id="next-page" class="btn btn-secondary" disabled>Next</button>
+        </div>
+    </div>
+    <script src="/static/user.js"></script>
+</body>
+</html>

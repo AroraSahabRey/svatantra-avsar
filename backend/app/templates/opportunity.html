@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+{% macro opp_img(slug) %}
+    {% if 'upsc' in slug %}<img src="/frontend/assets/images/opp/upsc-real.png" alt="" loading="lazy">
+    {% elif 'ssc' in slug %}<img src="/frontend/assets/images/opp/ssc-real.svg" alt="" loading="lazy">
+    {% elif 'ibps' in slug %}<img src="/frontend/assets/images/opp/ibps-real.png" alt="" loading="lazy">
+    {% elif 'rrb' in slug %}<img src="/frontend/assets/images/opp/rrb-real.svg" alt="" loading="lazy">
+    {% elif 'delhi-police' in slug %}<img src="/frontend/assets/images/opp/delhi-police-real.png" alt="" loading="lazy">
+    {% elif 'neet' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
+    {% elif 'jee' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
+    {% elif 'gate' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
+    {% elif 'cat' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
+    {% elif 'clat' in slug or 'ailet' in slug or 'law' in slug %}<img src="/frontend/assets/images/opp/clat-real.png" alt="" loading="lazy">
+    {% elif 'csir' in slug or 'ugc' in slug %}<img src="/frontend/assets/images/opp/csir-net-real.png" alt="" loading="lazy">
+    {% elif 'nid' in slug or 'ceed' in slug or 'design' in slug %}<img src="/frontend/assets/images/opp/nid-real.png" alt="" loading="lazy">
+    {% elif 'nda' in slug or 'cds' in slug or 'afc' in slug or 'defence' in slug %}<img src="/frontend/assets/images/opp/upsc-real.png" alt="" loading="lazy">
+    {% elif 'ctet' in slug or 'teacher' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
+    {% elif 'cuet' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
+    {% elif 'pm-kisan' in slug or 'kisan' in slug %}<img src="/frontend/assets/images/opp/pmkisan.jpg" alt="" loading="lazy">
+    {% elif 'mudra' in slug %}<img src="/frontend/assets/images/opp/mudra-real.png" alt="" loading="lazy">
+    {% elif 'stand-up' in slug or 'standup' in slug or 'startup' in slug %}<img src="/frontend/assets/images/opp/startup-real.png" alt="" loading="lazy">
+    {% elif 'ayushman' in slug or 'pmjay' in slug %}<img src="/frontend/assets/images/opp/pmjay.svg" alt="" loading="lazy">
+    {% elif 'swachh' in slug and 'gramin' in slug %}<img src="/frontend/assets/images/opp/swachh-bharat-gramin-real.svg" alt="" loading="lazy">
+    {% elif 'swachh' in slug %}<img src="/frontend/assets/images/opp/swachh-real.png" alt="" loading="lazy">
+    {% elif 'awas' in slug or 'pmay' in slug %}<img src="/frontend/assets/images/opp/pmawas-real.png" alt="" loading="lazy">
+    {% elif 'digital' in slug %}<img src="/frontend/assets/images/opp/digital-real.png" alt="" loading="lazy">
+    {% elif 'msme' in slug or 'udyam' in slug or 'enterprise' in slug %}<img src="/frontend/assets/images/opp/msme-real.svg" alt="" loading="lazy">
+    {% elif 'gem' in slug %}<img src="/frontend/assets/images/opp/gem-real.svg" alt="" loading="lazy">
+    {% elif 'fssai' in slug %}<img src="/frontend/assets/images/opp/fssai-real.svg" alt="" loading="lazy">
+    {% elif 'skill' in slug or 'kaushal' in slug or 'pmkvy' in slug or 'vishwakarma' in slug %}<img src="/frontend/assets/images/opp/skill-india-real.svg" alt="" loading="lazy">
+    {% elif 'sukanya' in slug %}<img src="/frontend/assets/images/opp/sukanya-samriddhi-real.svg" alt="" loading="lazy">
+    {% elif 'fasal' in slug or 'bima' in slug %}<img src="/frontend/assets/images/opp/fasal-bima-real.svg" alt="" loading="lazy">
+    {% elif 'ujjwala' in slug or 'matru' in slug or 'vandana' in slug or 'beti' in slug %}<img src="/frontend/assets/images/opp/pmujjwala-real.png" alt="" loading="lazy">
+    {% elif 'enam' in slug %}<img src="/frontend/assets/images/opp/enam-real.svg" alt="" loading="lazy">
+    {% elif 'niti' in slug %}<img src="/frontend/assets/images/opp/niti-aayog-real.svg" alt="" loading="lazy">
+    {% elif 'ganga' in slug %}<img src="/frontend/assets/images/opp/swachh-bharat-gramin-real.svg" alt="" loading="lazy">
+    {% elif 'nhm' in slug or 'health' in slug %}<img src="/frontend/assets/images/opp/pmjay.svg" alt="" loading="lazy">
+    {% elif 'nsic' in slug %}<img src="/frontend/assets/images/opp/nsic-real.png" alt="" loading="lazy">
+    {% elif 'cgtmse' in slug %}<img src="/frontend/assets/images/opp/cgtmse-real.png" alt="" loading="lazy">
+    {% elif 'aicte' in slug %}<img src="/frontend/assets/images/opp/aicte-real.png" alt="" loading="lazy">
+    {% else %}<img src="/frontend/assets/images/opp/digital-real.png" alt="" loading="lazy">
+    {% endif %}
+{% endmacro %}
+<style>
+.opp-save { padding: 6px 16px; font-family: var(--font-body); font-size: var(--text-xs); font-weight: 500; border: 1px solid var(--color-border); background: transparent; color: var(--color-text); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.opp-save:hover { background: var(--color-bg-warm); }
+.opp-save--saved { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+.opp-save--saved:hover { background: var(--color-accent-hover); }
+.opp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.opp-meta { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-6); }
+.opp-hero { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-radius: 0; margin-bottom: var(--space-6); background: #f5f5f5; }
+.opp-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.opp-hero svg { width: 64px; height: 64px; color: rgba(255,255,255,0.95); filter: drop-shadow(0 2px 12px rgba(0,0,0,0.2)); }
+.opp-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.08)); pointer-events: none; }
+.opp-section { margin-bottom: var(--space-8); }
+.opp-section h2 { font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-4); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-border); color: var(--color-primary); }
+.opp-dates { list-style: none; padding: 0; }
+.opp-dates li { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-light); font-size: var(--text-sm); color: var(--color-text-secondary); display: flex; justify-content: space-between; }
+.opp-dates li:last-child { border-bottom: none; }
+.opp-dates li strong { color: var(--color-text); font-weight: 500; }
+.opp-docs { padding-left: var(--space-5); }
+.opp-docs li { font-size: var(--text-sm); color: var(--color-text-secondary); margin-bottom: var(--space-2); line-height: 1.55; }
+.opp-deadline { margin-bottom: var(--space-6); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-warning-border); background: var(--color-warning-bg); font-size: var(--text-sm); color: var(--color-warning); font-weight: 500; }
+</style>
+<div class="seo-content seo-content--narrow">
+    <div class="opp-hero reveal-fade">
+        {{ opp_img(opportunity.slug) }}
+    </div>
+    <div class="opp-header reveal-text">
+        <h1 style="margin: 0;">{{ opportunity.name }}</h1>
+        <button id="opp-save-btn" class="opp-save" data-opportunity-id="{{ opportunity.id }}" data-opportunity-name="{{ opportunity.name }}" aria-label="Save {{ opportunity.name }}">Save</button>
+    </div>
+    <div class="opp-meta reveal-light">
+        {% if opportunity.source_organization %}<span>{{ opportunity.source_organization }}</span>{% endif %}
+        {% if opportunity.category_name %}<span>{{ opportunity.category_name }}</span>{% endif %}
+        {% if opportunity.status %}<span>{{ opportunity.status | title }}</span>{% endif %}
+        {% if opportunity.last_verified_date %}<span>Verified {{ opportunity.last_verified_date }}</span>{% endif %}
+    </div>
+    {% if opportunity.application_closing_date %}
+    <div class="opp-deadline reveal-fade">Application deadline: {{ opportunity.application_closing_date }}</div>
+    {% endif %}
+    <section class="opp-section reveal-text">
+        <h2>Overview</h2>
+        <p>{{ opportunity.description }}</p>
+        {% if opportunity.full_description %}<p>{{ opportunity.full_description }}</p>{% endif %}
+    </section>
+    {% if opportunity.target_beneficiaries %}
+    <section class="opp-section reveal-text"><h2>Eligibility</h2><p>{{ opportunity.target_beneficiaries }}</p></section>
+    {% endif %}
+    {% if opportunity.benefits %}
+    <section class="opp-section reveal-text"><h2>Benefits</h2><p>{{ opportunity.benefits }}</p></section>
+    {% endif %}
+    <section class="opp-section reveal-text">
+        <h2>Important Dates</h2>
+        <ul class="opp-dates">
+            {% if opportunity.application_opening_date %}<li><strong>Application Opens</strong> <span>{{ opportunity.application_opening_date }}</span></li>{% endif %}
+            {% if opportunity.application_closing_date %}<li><strong>Application Closes</strong> <span>{{ opportunity.application_closing_date }}</span></li>{% endif %}
+            {% if opportunity.exam_date %}<li><strong>Exam Date</strong> <span>{{ opportunity.exam_date }}</span></li>{% endif %}
+        </ul>
+    </section>
+    {% if opportunity.application_process %}
+    <section class="opp-section reveal-text"><h2>How to Apply</h2><p>{{ opportunity.application_process }}</p></section>
+    {% endif %}
+    {% if opportunity.application_url %}
+    <p style="margin-bottom: var(--space-8);" class="reveal-fade"><a href="{{ opportunity.application_url }}" class="seo-cta" target="_blank" rel="noopener noreferrer">Apply on Official Website</a></p>
+    {% endif %}
+    {% if opportunity.official_sources %}
+    <section class="opp-section reveal-text">
+        <h2>Official Sources</h2>
+        {% for source in opportunity.official_sources %}
+        <div class="seo-card" style="margin-bottom: var(--space-3);">
+            <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer" class="seo-card__title">{{ source.label }} {% if source.is_primary %}(Primary){% endif %}</a>
+            <p class="seo-card__meta">{{ source.type | title }}</p>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+    {% if opportunity.required_documents %}
+    <section class="opp-section reveal-text"><h2>Required Documents</h2><ul class="opp-docs">{% for doc in opportunity.required_documents %}<li>{{ doc }}</li>{% endfor %}</ul></section>
+    {% endif %}
+    <div class="seo-disclaimer reveal-fade"><p>This information is sourced from official government notifications. Always verify details through the official portal before applying.</p></div>
+    {% if related_opportunities %}
+    <section class="opp-section">
+        <h2 class="reveal-text">Related Opportunities</h2>
+        <div class="seo-grid">{% for opp in related_opportunities %}
+            <a href="/opportunities/{{ opp.slug }}" class="seo-card seo-card--{{ opp.category_name }} reveal-text delay-{{ loop.index }}">
+                <div class="seo-card__icon">
+                    {{ opp_img(opp.slug) }}
+                </div>
+                <div class="seo-card__body">
+                    <span class="seo-card__cat">{{ opp.category_name | replace('_', ' ') | title }}</span>
+                    <h3 class="seo-card__title">{{ opp.name }}</h3>
+                    <p class="seo-card__desc">{{ opp.description }}</p>
+                    {% if opp.source_organization %}<div class="seo-card__meta"><span class="seo-card__author">{{ opp.source_organization }}</span></div>{% endif %}
+                </div>
+            </a>
+        {% endfor %}</div>
+    </section>
+    {% endif %}
+    {% if related_guides %}
+    <section class="opp-section">
+        <h2 class="reveal-text">Related Guides</h2>
+        <div class="seo-grid">{% for guide in related_guides %}
+            <a href="/guides/{{ guide.slug }}" class="seo-card reveal-text delay-{{ loop.index }}">
+                <div class="seo-card__icon seo-card__icon--dark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <div class="seo-card__body">
+                    <h3 class="seo-card__title">{{ guide.title }}</h3>
+                    <p class="seo-card__desc">{{ guide.description }}</p>
+                </div>
+            </a>
+        {% endfor %}</div>
+    </section>
+    {% endif %}
+    <section style="text-align: center; margin-top: var(--space-10); padding-top: var(--space-8); border-top: 1px solid var(--color-border);" class="reveal">
+        <p style="margin-bottom: var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm);">Find more opportunities matched to your profile:</p>
+        <a href="/find-opportunities" class="seo-cta">Check My Eligibility</a>
+    </section>
+</div>
+<script src="/static/user.js"></script>
+{% endblock %}

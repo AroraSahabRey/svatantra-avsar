@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Create Account — स्वतंत्र AVSAR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/css/tokens.css">
+    <link rel="stylesheet" href="/frontend/css/base.css">
+    <link rel="stylesheet" href="/static/user.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div style="text-align:center; margin-bottom:1.5rem">
+                <a href="/" style="color:var(--color-text-muted); text-decoration:none; font-family:var(--font-heading); font-size:var(--text-xs); letter-spacing:var(--tracking-widest); text-transform:uppercase">स्वतंत्र AVSAR</a>
+            </div>
+            <h1>Create Account</h1>
+            <p class="subtitle">Save your profile and discover opportunities</p>
+
+            <div id="error-msg" class="error-msg"></div>
+
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required autocomplete="email" placeholder="you@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required autocomplete="new-password" placeholder="Min 8 characters, 1 uppercase, 1 digit">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" name="confirm_password" required autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="display-name">Display Name (optional)</label>
+                    <input type="text" id="display-name" name="display_name" autocomplete="name">
+                </div>
+
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+
+            <div class="footer-link">
+                Already have an account? <a href="/login">Sign in</a>
+            </div>
+
+            <div class="privacy-note">
+                We only collect your email and profile information to match you with opportunities. We never share your data with third parties.
+            </div>
+        </div>
+    </div>
+    <script src="/static/user.js"></script>
+</body>
+</html>
