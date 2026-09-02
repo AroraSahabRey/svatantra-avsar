@@ -9,8 +9,8 @@ const CONFIG = {
     // Mode: always 'api' — no demo mode
     mode: 'api',
 
-    // Backend API URL
-    apiBaseUrl: 'http://localhost:8001',
+    // Backend API URL — empty string = same origin (works in production and local dev when served by FastAPI)
+    apiBaseUrl: '',
     apiVersion: '/api',
 
     // Feature flags

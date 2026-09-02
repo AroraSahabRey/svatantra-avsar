@@ -594,7 +594,7 @@ Response: 201 { "id": "...", "email": "...", "display_name": "...", "is_active":
 ```
 - Password: 8+ chars, 1 uppercase, 1 digit
 - Creates empty UserProfile automatically
-- Sets `ioe_session` HTTP-only cookie
+- Sets `svatantra_session` HTTP-only cookie
 
 #### Login
 ```
@@ -602,7 +602,7 @@ POST /api/auth/login
 Body: { "email": "user@example.com", "password": "SecurePass1" }
 Response: 200 { "id": "...", "email": "...", "display_name": "...", "is_active": true }
 ```
-- Sets `ioe_session` cookie
+- Sets `svatantra_session` cookie
 - 401 on invalid credentials
 
 #### Logout

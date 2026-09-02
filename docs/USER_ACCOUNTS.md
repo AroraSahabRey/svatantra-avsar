@@ -69,7 +69,7 @@ POST /api/auth/register
 - Password requires: 8+ chars, 1 uppercase, 1 digit
 - Email validated and uniqueness checked
 - Creates empty UserProfile automatically
-- Returns user data + sets `ioe_session` HTTP-only cookie
+- Returns user data + sets `svatantra_session` HTTP-only cookie
 
 ### Login
 
@@ -81,7 +81,7 @@ POST /api/auth/login
 }
 ```
 
-- Returns user data + sets `ioe_session` cookie
+- Returns user data + sets `svatantra_session` cookie
 - Returns 401 on invalid credentials
 
 ### Logout
@@ -207,7 +207,7 @@ The dashboard shows:
 
 - **Password storage**: bcrypt (via passlib), never stored in plaintext
 - **JWT tokens**: 7-day expiry, `user:` subject prefix (distinguishes from admin tokens)
-- **Session cookie**: HTTP-only (`ioe_session`), not accessible to JavaScript
+- **Session cookie**: HTTP-only (`svatantra_session`), not accessible to JavaScript
 - **Cross-user isolation**: Each user can only access their own profile
 - **Admin isolation**: Public user tokens cannot access admin endpoints (401/403)
 - **Data minimization**: Never collects Aadhaar, PAN, phone, bank info

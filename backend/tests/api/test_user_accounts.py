@@ -595,4 +595,4 @@ async def test_session_cookie_set(client):
 
     # Check cookies
     cookies = dict(client.cookies)
-    assert "ioe_session" in cookies
+    assert "svatantra_session" in cookies

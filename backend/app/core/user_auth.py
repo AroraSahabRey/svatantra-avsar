@@ -25,7 +25,7 @@ from app.core.auth import pwd_context, create_access_token, decode_access_token
 # ── Constants ──
 
 USER_TOKEN_PREFIX = "user:"
-COOKIE_NAME = "ioe_session"
+COOKIE_NAME = "svatantra_session"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 7  # 7 days
 
 

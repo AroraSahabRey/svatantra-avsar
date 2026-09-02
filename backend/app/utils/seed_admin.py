@@ -6,7 +6,7 @@ Usage:
 
 Environment variables:
     ADMIN_USERNAME - Admin username (default: admin)
-    ADMIN_EMAIL - Admin email (default: admin@indiaopportunityengine.in)
+    ADMIN_EMAIL - Admin email (default: admin@svatantraavsar.in)
     ADMIN_PASSWORD - Admin password (required)
     ADMIN_FULL_NAME - Admin full name (default: Site Admin)
 """
@@ -25,7 +25,7 @@ from app.models import AdminUser
 
 async def create_admin():
     username = os.environ.get("ADMIN_USERNAME", "admin")
-    email = os.environ.get("ADMIN_EMAIL", "admin@indiaopportunityengine.in")
+    email = os.environ.get("ADMIN_EMAIL", "admin@svatantraavsar.in")
     password = os.environ.get("ADMIN_PASSWORD")
     full_name = os.environ.get("ADMIN_FULL_NAME", "Site Admin")
     role = os.environ.get("ADMIN_ROLE", "admin")
