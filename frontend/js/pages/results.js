@@ -466,10 +466,10 @@ export async function renderResults(profile) {
             followUpsContainer.innerHTML = renderFollowUps(response.follow_ups);
         }
 
-        // Hide demo badge when in API mode
+        // Show demo badge only in demo mode (hidden by default in HTML)
         const demoBadge = document.getElementById('demo-badge');
-        if (demoBadge && api.getMode && api.getMode() === 'api') {
-            demoBadge.style.display = 'none';
+        if (demoBadge && api.getMode && api.getMode() === 'demo') {
+            demoBadge.style.display = '';
         }
 
         // Render cards
