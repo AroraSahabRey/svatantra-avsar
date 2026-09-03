@@ -46,16 +46,19 @@
 .opp-save:hover { background: var(--color-bg-warm); }
 .opp-save--saved { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
 .opp-save--saved:hover { background: var(--color-accent-hover); }
-.opp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.opp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+@media (max-width: 479px) { .opp-header { flex-direction: column; gap: 0.75rem; } .opp-header h1 { font-size: 1.5rem; } }
 .opp-meta { display: flex; flex-wrap: wrap; gap: var(--space-4); font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-6); }
 .opp-hero { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-radius: 0; margin-bottom: var(--space-6); background: #f5f5f5; }
+@media (max-width: 479px) { .opp-hero { height: 140px; } }
 .opp-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .opp-hero svg { width: 64px; height: 64px; color: rgba(255,255,255,0.95); filter: drop-shadow(0 2px 12px rgba(0,0,0,0.2)); }
 .opp-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.08)); pointer-events: none; }
 .opp-section { margin-bottom: var(--space-8); }
 .opp-section h2 { font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-4); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-border); color: var(--color-primary); }
 .opp-dates { list-style: none; padding: 0; }
-.opp-dates li { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-light); font-size: var(--text-sm); color: var(--color-text-secondary); display: flex; justify-content: space-between; }
+.opp-dates li { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-light); font-size: var(--text-sm); color: var(--color-text-secondary); display: flex; justify-content: space-between; gap: var(--space-4); }
+@media (max-width: 479px) { .opp-dates li { flex-direction: column; gap: var(--space-1); } }
 .opp-dates li:last-child { border-bottom: none; }
 .opp-dates li strong { color: var(--color-text); font-weight: 500; }
 .opp-docs { padding-left: var(--space-5); }

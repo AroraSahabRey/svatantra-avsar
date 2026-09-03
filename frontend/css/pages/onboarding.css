@@ -400,6 +400,19 @@
     max-width: 48px;
 }
 
+@media (max-width: 479px) {
+    .onboarding__actions .btn {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .onboarding__back {
+        flex: 0 0 48px !important;
+        max-width: 48px;
+        padding-left: var(--space-3, 12px);
+        padding-right: var(--space-3, 12px);
+    }
+}
+
 /* ── Validation error ── */
 .step__error {
     display: none;

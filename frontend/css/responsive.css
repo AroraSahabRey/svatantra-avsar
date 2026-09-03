@@ -2,6 +2,56 @@
    RESPONSIVE — Breakpoint-specific overrides
    ============================================ */
 
+/* ── Narrow phones: 320-359px ── */
+@media (max-width: 359px) {
+    .container {
+        padding-left: var(--space-3);
+        padding-right: var(--space-3);
+    }
+
+    .section {
+        padding-top: var(--space-8);
+        padding-bottom: var(--space-8);
+    }
+
+    .step__question {
+        font-size: 1.35rem;
+    }
+
+    .option-card {
+        padding: var(--space-4) var(--space-4);
+    }
+
+    .find-form {
+        padding: var(--space-5);
+    }
+
+    .find-results__grid {
+        padding: var(--space-4);
+    }
+
+    .find-results__tabs {
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .find-results__header {
+        padding: var(--space-4);
+    }
+
+    .hero__btn {
+        padding: 12px 24px;
+        font-size: 11px;
+    }
+
+    .onboarding__main {
+        padding: var(--space-6) var(--space-4);
+    }
+
+    .onboarding__header {
+        padding: var(--space-3) var(--space-4);
+    }
+}
+
 /* ── Small phones: 320-479px ── */
 @media (max-width: 479px) {
     .container {
@@ -15,6 +65,18 @@
     }
 
     .hide-mobile { display: none !important; }
+
+    .find-results__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .explore-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .why-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ── Mobile: 480-767px ── */
@@ -83,5 +145,14 @@
     .navbar__inner {
         padding-left: max(var(--space-6), env(safe-area-inset-left));
         padding-right: max(var(--space-6), env(safe-area-inset-right));
+    }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
