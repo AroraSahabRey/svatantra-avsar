@@ -13,7 +13,7 @@ from urllib.parse import urljoin
 
 SITE_NAME = "स्वतंत्र AVSAR"
 SITE_NAME_LATIN = "Svatantra Avsar"
-SITE_URL = "https://indiaopportunityengine.in"
+SITE_URL = "https://svatantraavsar.online"
 DEFAULT_OG_IMAGE = f"{SITE_URL}/assets/og-default.png"
 
 
