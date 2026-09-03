@@ -3,7 +3,7 @@ Application settings loaded from environment variables.
 """
 
 from typing import List
-from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+from urllib.parse import urlparse, urlunparse
 from pydantic_settings import BaseSettings
 from pydantic import field_validator
 
@@ -21,11 +21,8 @@ class Settings(BaseSettings):
             v = "postgresql+asyncpg://" + v[len("postgresql://"):]
         if v:
             parsed = urlparse(v)
-            params = parse_qs(parsed.query)
-            if "sslmode" in params:
-                params.pop("sslmode", None)
-                new_query = urlencode(params, doseq=True)
-                v = urlunparse(parsed._replace(query=new_query))
+            if parsed.query:
+                v = urlunparse(parsed._replace(query=""))
         return v
 
     # Security
