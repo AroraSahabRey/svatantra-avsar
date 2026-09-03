@@ -171,7 +171,10 @@ class MatchingService:
                 (Opportunity.is_demo == True)
             )
         else:
-            stmt = stmt.where(Opportunity.pipeline_status == "published")
+            stmt = stmt.where(
+                (Opportunity.pipeline_status == "published") &
+                (Opportunity.is_demo == False)
+            )
         
         # Exclude rejected
         stmt = stmt.where(Opportunity.pipeline_status != "rejected")
@@ -260,7 +263,7 @@ class MatchingService:
         
         opportunities = await self._get_candidates(
             category_slugs=category_slugs_from_interests,
-            include_demo=True,
+            include_demo=False,
         )
         
         results = []

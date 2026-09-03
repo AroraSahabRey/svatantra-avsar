@@ -79,7 +79,7 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
         status="active",
         source_organization="Staff Selection Commission",
         official_website_url="https://ssc.nic.in",
-        is_demo=True,
+        is_demo=False,
         verification_status="verified",
         pipeline_status="published",
         tags=["ssc", "graduate", "government"],

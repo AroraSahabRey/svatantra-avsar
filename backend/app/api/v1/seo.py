@@ -15,8 +15,11 @@ Handles:
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Request, HTTPException
+from fastapi import APIRouter, Request, HTTPException, Depends
 from fastapi.responses import HTMLResponse, PlainTextResponse, JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import get_db
 from jinja2 import Environment, FileSystemLoader
 
 from app.utils.seo import (
@@ -379,18 +382,36 @@ async def homepage(request: Request):
 # ── Opportunity Detail Page ──
 
 @router.get("/opportunities/{slug}", response_class=HTMLResponse)
-async def opportunity_page(request: Request, slug: str):
+async def opportunity_page(request: Request, slug: str, db: AsyncSession = Depends(get_db)):
     """Server-rendered opportunity detail page for SEO."""
-    # Find opportunity by slug
-    all_demo = _demo_opps_all()
-    opp = next((o for o in all_demo if o["slug"] == slug), None)
+    from app.services.opportunity_service import OpportunityService
+
+    # Query the database for the opportunity by slug
+    opp_svc = OpportunityService(db)
+    orm_opp = await opp_svc.get_opportunity_by_slug(slug)
+
+    if orm_opp:
+        opp = _opp_to_dict(orm_opp)
+    else:
+        # Fallback: check REAL_OPPORTUNITIES for demo/detail compatibility
+        all_demo = _demo_opps_all()
+        opp = next((o for o in all_demo if o["slug"] == slug), None)
 
     if not opp:
         raise HTTPException(status_code=404, detail="Opportunity not found")
 
+    # Build related opportunities list from database for related sidebar
+    opp_svc2 = OpportunityService(db)
+    related_orm, _ = await opp_svc2.get_opportunities(
+        category_slug=opp.get("category_slug", ""),
+        per_page=10,
+        is_demo=False,
+    )
+    all_related = [_opp_to_dict(o) for o in related_orm]
+
     seo_svc = SEOService()
     context = seo_svc.get_opportunity_context(
-        opp, all_opportunities=all_demo, guides=INITIAL_GUIDES
+        opp, all_opportunities=all_related, guides=INITIAL_GUIDES
     )
     context["request"] = request
 
