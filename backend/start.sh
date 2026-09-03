@@ -7,6 +7,9 @@ alembic upgrade head
 echo "Seeding opportunity data..."
 python -m app.utils.seed_data
 
+echo "Seeding real opportunities..."
+python -m app.utils.seed_real_data
+
 echo "Seeding admin user..."
 if [ -n "$ADMIN_PASSWORD" ]; then
     python -m app.utils.seed_admin
