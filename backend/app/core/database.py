@@ -11,6 +11,7 @@ from app.core.config import settings
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=settings.ENVIRONMENT == "development",
+    connect_args={"ssl": "require"} if settings.ENVIRONMENT == "production" else {},
 )
 
 async_session_factory = async_sessionmaker(
