@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: cd backend && pip install -r requirements.txt
-    startCommand: cd backend && chmod +x start.sh && ./start.sh
+    startCommand: chmod +x start.sh && ./start.sh
     envVars:
       - key: ENVIRONMENT
         value: production
