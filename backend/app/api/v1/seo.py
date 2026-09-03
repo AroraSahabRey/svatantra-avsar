@@ -22,6 +22,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from jinja2 import Environment, FileSystemLoader
 
+from app.core.user_auth import COOKIE_NAME, USER_TOKEN_PREFIX
+from app.core.auth import decode_access_token
+
 from app.utils.seo import (
     SITE_URL,
     generate_sitemap_entry,
@@ -78,8 +81,26 @@ jinja_env = Environment(
 )
 
 
+def _resolve_auth(request) -> dict:
+    """Resolve auth state from session cookie for template rendering."""
+    is_authenticated = False
+    try:
+        token = request.cookies.get(COOKIE_NAME)
+        if token:
+            payload = decode_access_token(token)
+            sub = payload.get("sub", "")
+            if sub.startswith(USER_TOKEN_PREFIX):
+                is_authenticated = True
+    except Exception:
+        pass
+    return {"is_authenticated": is_authenticated}
+
+
 def render_template(template_name: str, context: dict) -> str:
     """Render a Jinja2 template with context."""
+    request = context.get("request")
+    if request:
+        context.update(_resolve_auth(request))
     template = jinja_env.get_template(template_name)
     return template.render(**context)
 
