@@ -16,6 +16,7 @@ from app.api.v1.user_auth import router as user_auth_router
 from app.api.v1.user_profile import router as user_profile_router
 from app.api.v1.user_pages import router as user_pages_router
 from app.api.v1.saved_opportunities import router as saved_router
+from app.api.v1.diagnostic import router as diagnostic_router  # TODO(TEMPORARY-REMOVE)
 
 api_router = APIRouter()
 
@@ -34,5 +35,6 @@ api_router.include_router(saved_router, prefix="/saved", tags=["saved-opportunit
 api_router.include_router(admin_auth_router, tags=["admin-auth"])
 api_router.include_router(admin_router, tags=["admin-opportunities"])
 api_router.include_router(admin_guides_router, tags=["admin-guides"])
+api_router.include_router(diagnostic_router, tags=["diagnostic"])  # TODO(TEMPORARY-REMOVE)
 
 # Page routes are registered directly in main.py (no /api prefix)
