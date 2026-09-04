@@ -11,7 +11,7 @@
         <a href="/opportunities/{{ opp.slug }}" class="seo-card seo-card--{{ cat_slug }}">
             {% if opp.image_url %}
             <div class="seo-card__icon">
-                <img src="{{ opp.image_url }}" alt="" loading="lazy">
+                <img src="{{ opp.image_url }}" alt="{{ opp.name }}" loading="lazy">
             </div>
             {% endif %}
             <div class="seo-card__body">

@@ -348,7 +348,7 @@ async def homepage(request: Request):
             )
             by_category[slug] = [_opp_to_dict(o) for o in result.scalars().all()]
 
-    # Guides
+    # Guides (featured, up to 6 for homepage display)
     guides = [
         {
             "title": g["title"],
@@ -357,7 +357,8 @@ async def homepage(request: Request):
             "category": g.get("category", ""),
         }
         for g in INITIAL_GUIDES
-    ]
+        if g.get("is_featured", False)
+    ][:6]
 
     # States list (major states for display)
     major_states = [
@@ -509,11 +510,14 @@ async def state_page(request: Request, state: str):
     if matched:
         state_name = matched
 
-    # Filter opportunities by state (for demo, show all national + matching state)
+    # Filter opportunities by state — only show state-specific or state-tagged opps
     all_demo = _demo_opps_all()
     state_opps = [
         o for o in all_demo
-        if o.get("scope") == "national" or state_name.lower() in str(o.get("tags", [])).lower()
+        if o.get("scope") == "state"
+        or state_name.lower() in str(o.get("tags", [])).lower()
+        or state_name.lower() in o.get("description", "").lower()
+        or state_name.lower() in o.get("name", "").lower()
     ]
 
     seo_svc = SEOService()
@@ -566,6 +570,54 @@ async def education_page(request: Request, level: str):
     seo_svc = SEOService()
     context = seo_svc.get_education_context(level, level_opps, INITIAL_GUIDES)
     context["request"] = request
+    html = render_template("education.html", context)
+    return HTMLResponse(content=html)
+
+
+@router.get("/education/scholarships", response_class=HTMLResponse)
+async def scholarships_hub(request: Request):
+    """Scholarships hub page — dedicated scholarships landing page."""
+    from app.utils.seo import generate_meta_tags
+
+    # Filter scholarship-related opportunities
+    all_demo = _demo_opps_all()
+    scholarship_opps = [
+        o for o in all_demo
+        if any(w in o.get("name", "").lower() or w in " ".join(o.get("tags", [])).lower() or w in o.get("description", "").lower()
+               for w in ["scholarship", "nsp", "post matric", "aicte", "fellowship"])
+    ]
+
+    meta = generate_meta_tags(
+        title="Government Scholarships in India — Complete Guide",
+        description="Find all government scholarships available in India. Check eligibility, application process, and deadlines for NSP, Post Matric, Central Sector, and AICTE scholarships.",
+        canonical_url=f"{SITE_URL}/education/scholarships",
+    )
+
+    # Related guides
+    scholarship_guides = [
+        g for g in INITIAL_GUIDES
+        if "scholarship" in g.get("slug", "") or "student" in g.get("slug", "")
+    ]
+
+    context = {
+        "request": request,
+        "meta": meta,
+        "schemas": [],
+        "breadcrumbs": [
+            {"name": "Home", "url": "/"},
+            {"name": "Education", "url": "/education"},
+            {"name": "Scholarships"},
+        ],
+        "level_key": "scholarships",
+        "level_name": "Scholarships",
+        "description": "Explore government scholarships available for students across India. Find eligibility criteria, application portals, and deadlines.",
+        "opportunities": scholarship_opps,
+        "guides": scholarship_guides,
+        "other_levels": [{"key": k, "name": v["name"]} for k, v in EDUCATION_LEVELS.items()],
+        "site_url": SITE_URL,
+        "hero_title": "Government Scholarships in India",
+        "hero_sub": "Find scholarships, fellowships, and financial aid for students at every education level.",
+    }
     html = render_template("education.html", context)
     return HTMLResponse(content=html)
 
@@ -698,6 +750,28 @@ async def sitemap():
             priority=0.6,
         ))
 
+    # State pages
+    for state in INDIAN_STATES:
+        slug = state.lower().replace(" ", "-")
+        entries.append(generate_sitemap_entry(
+            f"{SITE_URL}/states/{slug}",
+            changefreq="monthly",
+            priority=0.6,
+        ))
+
+    # Hub index pages
+    entries.append(generate_sitemap_entry(f"{SITE_URL}/education", changefreq="monthly", priority=0.6))
+    entries.append(generate_sitemap_entry(f"{SITE_URL}/states", changefreq="monthly", priority=0.6))
+    entries.append(generate_sitemap_entry(f"{SITE_URL}/guides", changefreq="monthly", priority=0.7))
+
+    # Scholarships hub
+    entries.append(generate_sitemap_entry(f"{SITE_URL}/education/scholarships", changefreq="monthly", priority=0.6))
+
+    # Legal pages
+    entries.append(generate_sitemap_entry(f"{SITE_URL}/about", changefreq="yearly", priority=0.3))
+    entries.append(generate_sitemap_entry(f"{SITE_URL}/privacy-policy", changefreq="yearly", priority=0.2))
+    entries.append(generate_sitemap_entry(f"{SITE_URL}/terms-of-service", changefreq="yearly", priority=0.2))
+
     # Build XML
     xml_parts = ['<?xml version="1.0" encoding="UTF-8"?>']
     xml_parts.append('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
@@ -745,3 +819,65 @@ Disallow: /find-opportunities
 Sitemap: {SITE_URL}/sitemap.xml
 """
     return PlainTextResponse(content=content, media_type="text/plain")
+
+
+# ── Legal Pages ──
+
+@router.get("/about", response_class=HTMLResponse)
+async def about_page(request: Request):
+    """About page."""
+    from app.utils.seo import generate_meta_tags
+    meta = generate_meta_tags(
+        title="About स्वतंत्र AVSAR",
+        description="Learn about स्वतंत्र AVSAR — an independent informational platform helping citizens discover government opportunities across India.",
+        canonical_url=f"{SITE_URL}/about",
+    )
+    context = {
+        "request": request,
+        "meta": meta,
+        "schemas": [],
+        "breadcrumbs": [{"name": "Home", "url": "/"}, {"name": "About"}],
+        "site_url": SITE_URL,
+    }
+    html = render_template("about.html", context)
+    return HTMLResponse(content=html)
+
+
+@router.get("/privacy-policy", response_class=HTMLResponse)
+async def privacy_policy_page(request: Request):
+    """Privacy policy page."""
+    from app.utils.seo import generate_meta_tags
+    meta = generate_meta_tags(
+        title="Privacy Policy — स्वतंत्र AVSAR",
+        description="Privacy policy for the स्वतंत्र AVSAR platform. Learn how we handle your data.",
+        canonical_url=f"{SITE_URL}/privacy-policy",
+    )
+    context = {
+        "request": request,
+        "meta": meta,
+        "schemas": [],
+        "breadcrumbs": [{"name": "Home", "url": "/"}, {"name": "Privacy Policy"}],
+        "site_url": SITE_URL,
+    }
+    html = render_template("privacy_policy.html", context)
+    return HTMLResponse(content=html)
+
+
+@router.get("/terms-of-service", response_class=HTMLResponse)
+async def terms_of_service_page(request: Request):
+    """Terms of service page."""
+    from app.utils.seo import generate_meta_tags
+    meta = generate_meta_tags(
+        title="Terms of Service — स्वतंत्र AVSAR",
+        description="Terms of service for the स्वतंत्र AVSAR platform.",
+        canonical_url=f"{SITE_URL}/terms-of-service",
+    )
+    context = {
+        "request": request,
+        "meta": meta,
+        "schemas": [],
+        "breadcrumbs": [{"name": "Home", "url": "/"}, {"name": "Terms of Service"}],
+        "site_url": SITE_URL,
+    }
+    html = render_template("terms_of_service.html", context)
+    return HTMLResponse(content=html)

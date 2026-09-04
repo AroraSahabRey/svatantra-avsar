@@ -40,7 +40,7 @@ Phase 9A implements a secure internal admin dashboard for managing opportunity d
 1. Set environment variables:
 ```bash
 ADMIN_USERNAME=admin
-ADMIN_EMAIL=admin@indiaopportunityengine.in
+ADMIN_EMAIL=admin@svatantraavsar.online
 ADMIN_PASSWORD=your-secure-password
 ADMIN_ROLE=admin
 ```

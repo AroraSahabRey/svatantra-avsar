@@ -146,7 +146,7 @@ Disallow: /profile/
 Disallow: /private/
 Disallow: /search?
 
-Sitemap: https://indiaopportunityengine.in/sitemap.xml
+Sitemap: https://svatantraavsar.online/sitemap.xml
 ```
 
 ## Internal Linking

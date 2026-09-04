@@ -1,44 +1,44 @@
 {% extends "base.html" %}
 {% block content %}
 {% macro opp_img(slug) %}
-    {% if 'upsc' in slug %}<img src="/frontend/assets/images/opp/upsc-real.png" alt="" loading="lazy">
-    {% elif 'ssc' in slug %}<img src="/frontend/assets/images/opp/ssc-real.svg" alt="" loading="lazy">
-    {% elif 'ibps' in slug %}<img src="/frontend/assets/images/opp/ibps-real.png" alt="" loading="lazy">
-    {% elif 'rrb' in slug %}<img src="/frontend/assets/images/opp/rrb-real.svg" alt="" loading="lazy">
-    {% elif 'delhi-police' in slug %}<img src="/frontend/assets/images/opp/delhi-police-real.png" alt="" loading="lazy">
-    {% elif 'neet' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
-    {% elif 'jee' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
-    {% elif 'gate' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
-    {% elif 'cat' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
-    {% elif 'clat' in slug or 'ailet' in slug or 'law' in slug %}<img src="/frontend/assets/images/opp/clat-real.png" alt="" loading="lazy">
-    {% elif 'csir' in slug or 'ugc' in slug %}<img src="/frontend/assets/images/opp/csir-net-real.png" alt="" loading="lazy">
-    {% elif 'nid' in slug or 'ceed' in slug or 'design' in slug %}<img src="/frontend/assets/images/opp/nid-real.png" alt="" loading="lazy">
-    {% elif 'nda' in slug or 'cds' in slug or 'afc' in slug or 'defence' in slug %}<img src="/frontend/assets/images/opp/upsc-real.png" alt="" loading="lazy">
-    {% elif 'ctet' in slug or 'teacher' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
-    {% elif 'cuet' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="" loading="lazy">
-    {% elif 'pm-kisan' in slug or 'kisan' in slug %}<img src="/frontend/assets/images/opp/pmkisan.jpg" alt="" loading="lazy">
-    {% elif 'mudra' in slug %}<img src="/frontend/assets/images/opp/mudra-real.png" alt="" loading="lazy">
-    {% elif 'stand-up' in slug or 'standup' in slug or 'startup' in slug %}<img src="/frontend/assets/images/opp/startup-real.png" alt="" loading="lazy">
-    {% elif 'ayushman' in slug or 'pmjay' in slug %}<img src="/frontend/assets/images/opp/pmjay.svg" alt="" loading="lazy">
-    {% elif 'swachh' in slug and 'gramin' in slug %}<img src="/frontend/assets/images/opp/swachh-bharat-gramin-real.svg" alt="" loading="lazy">
-    {% elif 'swachh' in slug %}<img src="/frontend/assets/images/opp/swachh-real.png" alt="" loading="lazy">
-    {% elif 'awas' in slug or 'pmay' in slug %}<img src="/frontend/assets/images/opp/pmawas-real.png" alt="" loading="lazy">
-    {% elif 'digital' in slug %}<img src="/frontend/assets/images/opp/digital-real.png" alt="" loading="lazy">
-    {% elif 'msme' in slug or 'udyam' in slug or 'enterprise' in slug %}<img src="/frontend/assets/images/opp/msme-real.svg" alt="" loading="lazy">
-    {% elif 'gem' in slug %}<img src="/frontend/assets/images/opp/gem-real.svg" alt="" loading="lazy">
-    {% elif 'fssai' in slug %}<img src="/frontend/assets/images/opp/fssai-real.svg" alt="" loading="lazy">
-    {% elif 'skill' in slug or 'kaushal' in slug or 'pmkvy' in slug or 'vishwakarma' in slug %}<img src="/frontend/assets/images/opp/skill-india-real.svg" alt="" loading="lazy">
-    {% elif 'sukanya' in slug %}<img src="/frontend/assets/images/opp/sukanya-samriddhi-real.svg" alt="" loading="lazy">
-    {% elif 'fasal' in slug or 'bima' in slug %}<img src="/frontend/assets/images/opp/fasal-bima-real.svg" alt="" loading="lazy">
-    {% elif 'ujjwala' in slug or 'matru' in slug or 'vandana' in slug or 'beti' in slug %}<img src="/frontend/assets/images/opp/pmujjwala-real.png" alt="" loading="lazy">
-    {% elif 'enam' in slug %}<img src="/frontend/assets/images/opp/enam-real.svg" alt="" loading="lazy">
-    {% elif 'niti' in slug %}<img src="/frontend/assets/images/opp/niti-aayog-real.svg" alt="" loading="lazy">
-    {% elif 'ganga' in slug %}<img src="/frontend/assets/images/opp/swachh-bharat-gramin-real.svg" alt="" loading="lazy">
-    {% elif 'nhm' in slug or 'health' in slug %}<img src="/frontend/assets/images/opp/pmjay.svg" alt="" loading="lazy">
-    {% elif 'nsic' in slug %}<img src="/frontend/assets/images/opp/nsic-real.png" alt="" loading="lazy">
-    {% elif 'cgtmse' in slug %}<img src="/frontend/assets/images/opp/cgtmse-real.png" alt="" loading="lazy">
-    {% elif 'aicte' in slug %}<img src="/frontend/assets/images/opp/aicte-real.png" alt="" loading="lazy">
-    {% else %}<img src="/frontend/assets/images/opp/digital-real.png" alt="" loading="lazy">
+    {% if 'upsc' in slug %}<img src="/frontend/assets/images/opp/upsc-real.png" alt="UPSC civil services exam" loading="lazy">
+    {% elif 'ssc' in slug %}<img src="/frontend/assets/images/opp/ssc-real.svg" alt="SSCStaff Selection Commission exam" loading="lazy">
+    {% elif 'ibps' in slug %}<img src="/frontend/assets/images/opp/ibps-real.png" alt="IBPS banking exam" loading="lazy">
+    {% elif 'rrb' in slug %}<img src="/frontend/assets/images/opp/rrb-real.svg" alt="RRB railway recruitment exam" loading="lazy">
+    {% elif 'delhi-police' in slug %}<img src="/frontend/assets/images/opp/delhi-police-real.png" alt="Delhi Police recruitment" loading="lazy">
+    {% elif 'neet' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="NEET medical entrance exam" loading="lazy">
+    {% elif 'jee' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="JEE engineering entrance exam" loading="lazy">
+    {% elif 'gate' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="GATE postgraduate engineering exam" loading="lazy">
+    {% elif 'cat' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="CAT management entrance exam" loading="lazy">
+    {% elif 'clat' in slug or 'ailet' in slug or 'law' in slug %}<img src="/frontend/assets/images/opp/clat-real.png" alt="law entrance exam" loading="lazy">
+    {% elif 'csir' in slug or 'ugc' in slug %}<img src="/frontend/assets/images/opp/csir-net-real.png" alt="CSIR-UGC NET research exam" loading="lazy">
+    {% elif 'nid' in slug or 'ceed' in slug or 'design' in slug %}<img src="/frontend/assets/images/opp/nid-real.png" alt="design entrance exam" loading="lazy">
+    {% elif 'nda' in slug or 'cds' in slug or 'afc' in slug or 'defence' in slug %}<img src="/frontend/assets/images/opp/upsc-real.png" alt="defence services exam" loading="lazy">
+    {% elif 'ctet' in slug or 'teacher' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="teaching eligibility exam" loading="lazy">
+    {% elif 'cuet' in slug %}<img src="/frontend/assets/images/opp/neet-real.png" alt="CUET university entrance exam" loading="lazy">
+    {% elif 'pm-kisan' in slug or 'kisan' in slug %}<img src="/frontend/assets/images/opp/pmkisan.jpg" alt="PM-Kisan farmer welfare scheme" loading="lazy">
+    {% elif 'mudra' in slug %}<img src="/frontend/assets/images/opp/mudra-real.png" alt="MUDRA micro enterprise loan" loading="lazy">
+    {% elif 'stand-up' in slug or 'standup' in slug or 'startup' in slug %}<img src="/frontend/assets/images/opp/startup-real.png" alt="Startup India initiative" loading="lazy">
+    {% elif 'ayushman' in slug or 'pmjay' in slug %}<img src="/frontend/assets/images/opp/pmjay.svg" alt="Ayushman Bharat health scheme" loading="lazy">
+    {% elif 'swachh' in slug and 'gramin' in slug %}<img src="/frontend/assets/images/opp/swachh-bharat-gramin-real.svg" alt="Swachh Bharat Grameen sanitation scheme" loading="lazy">
+    {% elif 'swachh' in slug %}<img src="/frontend/assets/images/opp/swachh-real.png" alt="Swachh Bharat Mission" loading="lazy">
+    {% elif 'awas' in slug or 'pmay' in slug %}<img src="/frontend/assets/images/opp/pmawas-real.png" alt="PM Awas Yojana housing scheme" loading="lazy">
+    {% elif 'digital' in slug %}<img src="/frontend/assets/images/opp/digital-real.png" alt="Digital India initiative" loading="lazy">
+    {% elif 'msme' in slug or 'udyam' in slug or 'enterprise' in slug %}<img src="/frontend/assets/images/opp/msme-real.svg" alt="MSME Udyam registration" loading="lazy">
+    {% elif 'gem' in slug %}<img src="/frontend/assets/images/opp/gem-real.svg" alt="Government e-Marketplace GeM" loading="lazy">
+    {% elif 'fssai' in slug %}<img src="/frontend/assets/images/opp/fssai-real.svg" alt="FSSAI food safety license" loading="lazy">
+    {% elif 'skill' in slug or 'kaushal' in slug or 'pmkvy' in slug or 'vishwakarma' in slug %}<img src="/frontend/assets/images/opp/skill-india-real.svg" alt="Skill India PMKVY training" loading="lazy">
+    {% elif 'sukanya' in slug %}<img src="/frontend/assets/images/opp/sukanya-samriddhi-real.svg" alt="Sukanya Samriddhi girl child scheme" loading="lazy">
+    {% elif 'fasal' in slug or 'bima' in slug %}<img src="/frontend/assets/images/opp/fasal-bima-real.svg" alt="PM Fasal Bima crop insurance" loading="lazy">
+    {% elif 'ujjwala' in slug or 'matru' in slug or 'vandana' in slug or 'beti' in slug %}<img src="/frontend/assets/images/opp/pmujjwala-real.png" alt="women welfare scheme" loading="lazy">
+    {% elif 'enam' in slug %}<img src="/frontend/assets/images/opp/enam-real.svg" alt="eNAM agriculture market" loading="lazy">
+    {% elif 'niti' in slug %}<img src="/frontend/assets/images/opp/niti-aayog-real.svg" alt="NITI Aayog policy think tank" loading="lazy">
+    {% elif 'ganga' in slug %}<img src="/frontend/assets/images/opp/swachh-bharat-gramin-real.svg" alt="Namami Gange river project" loading="lazy">
+    {% elif 'nhm' in slug or 'health' in slug %}<img src="/frontend/assets/images/opp/pmjay.svg" alt="National Health Mission" loading="lazy">
+    {% elif 'nsic' in slug %}<img src="/frontend/assets/images/opp/nsic-real.png" alt="NSIC small industries support" loading="lazy">
+    {% elif 'cgtmse' in slug %}<img src="/frontend/assets/images/opp/cgtmse-real.png" alt="CGTMSE credit guarantee for MSMEs" loading="lazy">
+    {% elif 'aicte' in slug %}<img src="/frontend/assets/images/opp/aicte-real.png" alt="AICTE technical education" loading="lazy">
+    {% else %}<img src="/frontend/assets/images/opp/digital-real.png" alt="government opportunity" loading="lazy">
     {% endif %}
 {% endmacro %}
 <div class="seo-content">
@@ -104,6 +104,32 @@
             <p class="seo-faq__answer">{{ faq.answer }}</p>
         </div>
         {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if related_categories %}
+    <section>
+        <h2 class="reveal-text">Explore Other Categories</h2>
+        <div class="seo-grid">
+            {% for rc in related_categories %}
+            {% set cat_class = 'competitive_exams' if rc.slug == 'exams' else ('government_schemes' if rc.slug == 'schemes' else rc.slug) %}
+            <a href="/{{ rc.slug }}" class="seo-card seo-card--{{ cat_class }} reveal-text delay-{{ loop.index }}">
+                <div class="seo-card__icon seo-card__icon--dark">
+                    {% if rc.slug == 'exams' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    {% elif rc.slug == 'schemes' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+                    {% else %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    {% endif %}
+                </div>
+                <div class="seo-card__body">
+                    <h3 class="seo-card__title">{{ rc.name }}</h3>
+                    <p class="seo-card__desc">{{ rc.description }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
     </section>
     {% endif %}
 

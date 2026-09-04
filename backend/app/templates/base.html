@@ -77,6 +77,14 @@
     @media (prefers-reduced-motion: reduce) {
         .seo-mobile-menu, .seo-mobile-menu__links a { animation: none !important; transition: none !important; }
     }
+    /* Breadcrumb */
+    .seo-breadcrumb { background: var(--color-surface); border-bottom: 1px solid var(--color-border-light); padding: var(--space-3) var(--space-6); }
+    .seo-breadcrumb__inner { max-width: var(--container-xl); margin: 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); font-family: var(--font-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .seo-breadcrumb__link { color: var(--color-text-muted); text-decoration: none; transition: color 0.2s; font-weight: 600; }
+    .seo-breadcrumb__link:hover { color: var(--color-primary); }
+    .seo-breadcrumb__sep { color: var(--color-text-muted); opacity: 0.5; margin: 0 var(--space-1); }
+    .seo-breadcrumb__current { color: var(--color-text); font-weight: 700; }
+    @media (max-width: 479px) { .seo-breadcrumb { padding: var(--space-2) var(--space-4); } .seo-breadcrumb__inner { font-size: 10px; } }
     /* Content */
     .seo-content { max-width: var(--container-xl); margin: 0 auto; padding: var(--space-10) var(--space-6); }
     .seo-content--narrow { max-width: 720px; }
@@ -178,6 +186,8 @@
                     <a href="/schemes" class="seo-nav__link">Schemes</a>
                     <a href="/business" class="seo-nav__link">Business</a>
                     <a href="/guides" class="seo-nav__link">Guides</a>
+                    <a href="/education" class="seo-nav__link">Education</a>
+                    <a href="/states" class="seo-nav__link">States</a>
                     <a href="/find-opportunities" class="seo-nav__link seo-nav__link--cta">Find Opportunities</a>
                     {% if is_authenticated %}
                     <a href="/dashboard" class="seo-nav__link">Dashboard</a>
@@ -203,6 +213,8 @@
                 <a href="/schemes">Schemes</a>
                 <a href="/business">Business</a>
                 <a href="/guides">Guides</a>
+                <a href="/education">Education</a>
+                <a href="/states">States</a>
                 <a href="/find-opportunities" class="seo-nav__link--cta">Find Opportunities</a>
                 {% if is_authenticated %}
                 <a href="/dashboard">Dashboard</a>
@@ -222,6 +234,22 @@
             <div class="seo-hero__rule"></div>
         </div>
         {% endif %}
+        {% if breadcrumbs and breadcrumbs | length > 1 %}
+        <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+            <div class="seo-breadcrumb__inner">
+                {% for crumb in breadcrumbs %}
+                {% if crumb.url %}
+                <a href="{{ crumb.url }}" class="seo-breadcrumb__link">{{ crumb.name }}</a>
+                {% else %}
+                <span class="seo-breadcrumb__current" aria-current="page">{{ crumb.name }}</span>
+                {% endif %}
+                {% if not loop.last %}
+                <span class="seo-breadcrumb__sep" aria-hidden="true">/</span>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </nav>
+        {% endif %}
         <main role="main">{% block content %}{% endblock %}</main>
         <footer class="seo-footer" role="contentinfo">
             <div class="seo-footer__inner">
@@ -231,7 +259,14 @@
                     <a href="/schemes" class="seo-footer__link">Schemes</a>
                     <a href="/business" class="seo-footer__link">Business</a>
                     <a href="/guides" class="seo-footer__link">Guides</a>
+                    <a href="/education" class="seo-footer__link">Education</a>
+                    <a href="/states" class="seo-footer__link">States</a>
                     <a href="/find-opportunities" class="seo-footer__link">Find Opportunities</a>
+                </div>
+                <div class="seo-footer__links" style="margin-top: var(--space-3);">
+                    <a href="/about" class="seo-footer__link">About</a>
+                    <a href="/privacy-policy" class="seo-footer__link">Privacy Policy</a>
+                    <a href="/terms-of-service" class="seo-footer__link">Terms of Service</a>
                 </div>
                 <p class="seo-footer__copy">स्वतंत्र AVSAR is an independent informational platform. Always verify with official government sources.</p>
             </div>

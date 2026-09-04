@@ -61,6 +61,7 @@ EDUCATION_LEVELS = {
     "bcom": {"name": "B.Com", "description": "Opportunities specifically suited for B.Com graduates."},
     "diploma": {"name": "Diploma", "description": "Opportunities available after completing a diploma program."},
     "doctorate": {"name": "Doctorate", "description": "Opportunities available after completing a doctoral degree."},
+    "law": {"name": "Law", "description": "Law entrance exams, legal career opportunities, and programs for aspiring lawyers in India."},
 }
 
 CATEGORY_DESCRIPTIONS = {
@@ -140,6 +141,8 @@ class SEOService:
             "related_guides": related_guides,
             "indexable": indexable,
             "site_url": SITE_URL,
+            "category_slug": category_slug,
+            "category_name": category_name,
             "hero_title": opportunity.get("name", ""),
             "hero_sub": f"{category_name} — {opportunity.get('source_organization', '')}",
         }
@@ -165,6 +168,13 @@ class SEOService:
 
         faq_schema = generate_faq_schema(faqs) if faqs else None
 
+        # Related categories (all categories except the current one)
+        related_categories = [
+            {"slug": slug, "name": slug.title(), "description": desc}
+            for slug, desc in CATEGORY_DESCRIPTIONS.items()
+            if slug != category_slug
+        ]
+
         track_category_view(category_slug, category_name)
 
         return {
@@ -173,6 +183,7 @@ class SEOService:
             "description": description,
             "opportunities": opportunities,
             "guides": guides or [],
+            "related_categories": related_categories,
             "meta": meta,
             "schemas": [s for s in [schema, breadcrumb_schema, faq_schema] if s],
             "breadcrumbs": breadcrumbs,
@@ -227,12 +238,20 @@ class SEOService:
 
         track_education_view(level_key)
 
+        # Other education levels for cross-linking
+        other_levels = [
+            {"key": k, "name": v["name"]}
+            for k, v in EDUCATION_LEVELS.items()
+            if k != level_key
+        ]
+
         return {
             "level_key": level_key,
             "level_name": level_name,
             "description": description,
             "opportunities": opportunities,
             "guides": guides or [],
+            "other_levels": other_levels,
             "meta": meta,
             "schemas": [breadcrumb_schema],
             "breadcrumbs": breadcrumbs,

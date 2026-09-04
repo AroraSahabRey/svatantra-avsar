@@ -165,12 +165,12 @@ class TestCategoryMeta:
         meta = generate_state_meta("Punjab", "Punjab description")
         assert "/states/punjab" in meta["canonical"]
         assert "Punjab" in meta["title"]
-        assert meta["robots"] == "noindex, follow"
+        assert meta["robots"] == "index, follow"
 
     def test_state_meta_noindex_follow(self):
-        """State pages should have noindex, follow (not noindex, nofollow)."""
+        """State pages should have index, follow (now that filtering is fixed)."""
         meta = generate_state_meta("Delhi", "Delhi description")
-        assert meta["robots"] == "noindex, follow"
+        assert meta["robots"] == "index, follow"
 
     def test_state_meta_preserves_canonical(self):
         """State pages should preserve canonical URL structure."""
@@ -353,18 +353,17 @@ class TestSitemapEntry:
 # SITEMAP STATE EXCLUSION
 # ═══════════════════════════════════════════════════════
 
-class TestSitemapStateExclusion:
-    """Verify state pages are excluded from sitemap while other pages remain."""
+class TestSitemapStateInclusion:
+    """Verify state pages are included in sitemap."""
 
-    def test_state_pages_not_in_sitemap(self):
-        """Individual /states/{state} URLs should not appear in sitemap."""
+    def test_state_pages_can_be_in_sitemap(self):
+        """Individual /states/{state} URLs should be representable in sitemap."""
         state_slugs = [
             "punjab", "maharashtra", "karnataka", "delhi", "uttar-pradesh",
             "andhra-pradesh", "bihar", "gujarat", "kerala", "tamil-nadu",
         ]
         for slug in state_slugs:
             entry = generate_sitemap_entry(f"{SITE_URL}/states/{slug}")
-            # Verify the entry can be created but should NOT be in the actual sitemap
             assert entry["url"] == f"{SITE_URL}/states/{slug}"
 
     def test_opportunity_urls_still_in_sitemap(self):
@@ -404,16 +403,16 @@ class TestStatePageRobotsDirective:
     """Verify state pages have correct robots directives."""
 
     def test_all_state_pages_have_noindex(self):
-        """Every valid state page should have noindex directive."""
+        """Every valid state page should have index, follow (filtering fixed)."""
         from app.services.seo_service import INDIAN_STATES
         for state in INDIAN_STATES:
             meta = generate_state_meta(state, f"Description for {state}")
-            assert meta["robots"] == "noindex, follow", f"State {state} should have noindex, follow"
+            assert meta["robots"] == "index, follow", f"State {state} should have index, follow"
 
     def test_state_pages_not_index_follow(self):
-        """State pages should NOT have index, follow."""
+        """State pages should now have index, follow (noindex removed)."""
         meta = generate_state_meta("Punjab", "Punjab description")
-        assert meta["robots"] != "index, follow"
+        assert meta["robots"] == "index, follow"
 
     def test_state_pages_not_nofollow(self):
         """State pages should NOT have nofollow (links should still be followed)."""
@@ -585,3 +584,455 @@ class TestAnalyticsHooks:
     def test_track_category_view(self):
         from app.utils.analytics import track_category_view
         track_category_view("exams", "Exams")
+
+
+# ═══════════════════════════════════════════════════════
+# OG IMAGE
+# ═══════════════════════════════════════════════════════
+
+class TestOGImage:
+    """Verify OG image exists and is correctly referenced."""
+
+    def test_og_image_url_uses_production_domain(self):
+        """DEFAULT_OG_IMAGE must point to the production domain."""
+        from app.utils.seo import DEFAULT_OG_IMAGE
+        assert DEFAULT_OG_IMAGE.startswith("https://svatantraavsar.online/")
+        assert "indiaopportunityengine" not in DEFAULT_OG_IMAGE
+
+    def test_og_image_url_points_to_frontend_assets(self):
+        """OG image URL must resolve through the /frontend static mount."""
+        from app.utils.seo import DEFAULT_OG_IMAGE
+        assert "/frontend/assets/" in DEFAULT_OG_IMAGE
+
+    def test_og_image_file_exists(self):
+        """The OG image file must exist on disk."""
+        import os
+        og_path = os.path.join(
+            os.path.dirname(__file__), "..", "..", "..",
+            "frontend", "assets", "og-default.png"
+        )
+        assert os.path.isfile(og_path), f"OG image missing at {og_path}"
+
+    def test_og_image_is_valid_png(self):
+        """The OG image must be a valid PNG file."""
+        import os
+        from PIL import Image
+        og_path = os.path.join(
+            os.path.dirname(__file__), "..", "..", "..",
+            "frontend", "assets", "og-default.png"
+        )
+        img = Image.open(og_path)
+        assert img.format == "PNG"
+        assert img.size[0] >= 1200, f"OG image too narrow: {img.size[0]}px"
+        assert img.size[1] >= 630, f"OG image too short: {img.size[1]}px"
+
+    def test_meta_tags_use_correct_og_image(self):
+        """Generated meta tags must reference the correct OG image URL."""
+        meta = generate_meta_tags("Test", "Desc", f"{SITE_URL}/test")
+        assert "svatantraavsar.online/frontend/assets/og-default.png" in meta["og_image"]
+
+    def test_og_image_not_keyword_stuffed(self):
+        """OG image alt text must not be keyword-stuffed."""
+        from app.utils.seo import DEFAULT_OG_IMAGE
+        # The URL itself should not contain excessive keywords
+        assert DEFAULT_OG_IMAGE.count("government") < 3
+        assert DEFAULT_OG_IMAGE.count("opportunity") < 3
+
+
+# ═══════════════════════════════════════════════════════
+# SITEMAP HUB PAGES
+# ═══════════════════════════════════════════════════════
+
+class TestSitemapHubPages:
+    """Verify hub index pages are included in the sitemap."""
+
+    @pytest.mark.asyncio
+    async def test_sitemap_contains_education_hub(self):
+        """Sitemap must include /education hub page."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        assert f"{SITE_URL}/education\n" in content or f"{SITE_URL}/education<" in content
+
+    @pytest.mark.asyncio
+    async def test_sitemap_contains_states_hub(self):
+        """Sitemap must include /states hub page."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        assert f"{SITE_URL}/states\n" in content or f"{SITE_URL}/states<" in content
+
+    @pytest.mark.asyncio
+    async def test_sitemap_contains_guides_hub(self):
+        """Sitemap must include /guides hub page."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        assert f"{SITE_URL}/guides\n" in content or f"{SITE_URL}/guides<" in content
+
+    @pytest.mark.asyncio
+    async def test_sitemap_hub_pages_have_correct_priority(self):
+        """Hub pages should have appropriate priority values."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        import xml.etree.ElementTree as ET
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        root = ET.fromstring(content)
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls = root.findall("s:url", ns)
+        hub_priorities = {}
+        for url_elem in urls:
+            loc = url_elem.find("s:loc", ns).text
+            priority = url_elem.find("s:priority", ns).text
+            if loc in [f"{SITE_URL}/education", f"{SITE_URL}/states", f"{SITE_URL}/guides"]:
+                hub_priorities[loc] = priority
+        assert hub_priorities.get(f"{SITE_URL}/education") == "0.6"
+        assert hub_priorities.get(f"{SITE_URL}/states") == "0.6"
+        assert hub_priorities.get(f"{SITE_URL}/guides") == "0.7"
+
+    @pytest.mark.asyncio
+    async def test_sitemap_valid_xml(self):
+        """Sitemap must be valid XML."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        import xml.etree.ElementTree as ET
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        root = ET.fromstring(content)
+        assert root.tag.endswith("urlset")
+
+    @pytest.mark.asyncio
+    async def test_sitemap_url_count_minimum(self):
+        """Sitemap should contain at least homepage + 3 categories + 3 hubs + education + states + guides."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        import xml.etree.ElementTree as ET
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        root = ET.fromstring(content)
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls = root.findall("s:url", ns)
+        assert len(urls) >= 20, f"Sitemap too small: {len(urls)} URLs"
+
+    @pytest.mark.asyncio
+    async def test_sitemap_no_noindex_pages(self):
+        """Sitemap must not contain pages that are noindexed."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        import xml.etree.ElementTree as ET
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        root = ET.fromstring(content)
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls = root.findall("s:url", ns)
+        locs = [url_elem.find("s:loc", ns).text for url_elem in urls]
+        assert f"{SITE_URL}/search" not in locs
+        assert f"{SITE_URL}/find-opportunities" not in locs
+
+    @pytest.mark.asyncio
+    async def test_sitemap_no_admin_pages(self):
+        """Sitemap must not contain admin pages."""
+        from unittest.mock import AsyncMock, MagicMock, patch
+        import xml.etree.ElementTree as ET
+        from app.api.v1.seo import sitemap
+        mock_result = MagicMock()
+        mock_result.all.return_value = []
+        mock_session = AsyncMock()
+        mock_session.execute = AsyncMock(return_value=mock_result)
+        mock_ctx = AsyncMock()
+        mock_ctx.__aenter__ = AsyncMock(return_value=mock_session)
+        mock_ctx.__aexit__ = AsyncMock(return_value=False)
+        with patch("app.core.database.async_session_factory", return_value=mock_ctx):
+            response = await sitemap()
+        content = response.body.decode("utf-8")
+        root = ET.fromstring(content)
+        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls = root.findall("s:url", ns)
+        locs = [url_elem.find("s:loc", ns).text for url_elem in urls]
+        assert not any("/admin/" in loc for loc in locs)
+
+
+# ═══════════════════════════════════════════════════════
+# GUIDE STRUCTURED DATA
+# ═══════════════════════════════════════════════════════
+
+class TestGuideStructuredData:
+    """Verify guide pages emit correct structured data."""
+
+    def test_guide_schema_has_article_type(self):
+        """Guide schema must be of type Article."""
+        guide = {"slug": "test-guide", "title": "Test Guide", "description": "A test guide."}
+        schema = generate_guide_schema(guide)
+        assert schema["@type"] == "Article"
+
+    def test_guide_schema_has_correct_url(self):
+        """Guide schema URL must use production domain."""
+        guide = {"slug": "test-guide", "title": "Test Guide", "description": "A test guide."}
+        schema = generate_guide_schema(guide)
+        assert schema["url"] == f"{SITE_URL}/guides/test-guide"
+        assert "svatantraavsar.online" in schema["url"]
+        assert "indiaopportunityengine" not in schema["url"]
+
+    def test_guide_schema_has_publisher(self):
+        """Guide schema must include publisher Organization."""
+        guide = {"slug": "test-guide", "title": "Test Guide", "description": "A test guide."}
+        schema = generate_guide_schema(guide)
+        assert "publisher" in schema
+        assert schema["publisher"]["@type"] == "Organization"
+        assert schema["publisher"]["name"] == SITE_NAME
+
+    def test_guide_schema_headline_matches_title(self):
+        """Guide schema headline should match the guide title."""
+        guide = {"slug": "my-guide", "title": "My Guide Title", "description": "Desc"}
+        schema = generate_guide_schema(guide)
+        assert schema["headline"] == "My Guide Title"
+
+    def test_guide_schema_is_json_serializable(self):
+        """Guide schema must be valid JSON."""
+        import json
+        guide = {"slug": "test", "title": "Test", "description": "Desc"}
+        schema = generate_guide_schema(guide)
+        serialized = json.dumps(schema)
+        parsed = json.loads(serialized)
+        assert parsed["@type"] == "Article"
+
+    def test_guide_breadcrumb_schema_has_three_items(self):
+        """Guide breadcrumb should have Home > Guides > Guide Title."""
+        guide = {"title": "My Guide"}
+        crumbs = get_guide_breadcrumbs(guide)
+        assert len(crumbs) == 3
+        assert crumbs[0]["name"] == "Home"
+        assert crumbs[1]["name"] == "Guides"
+        assert crumbs[2]["name"] == "My Guide"
+        assert "url" not in crumbs[2]
+
+    def test_guide_breadcrumb_schema_urls_use_production_domain(self):
+        """Guide breadcrumb URLs must use production domain."""
+        guide = {"title": "Test"}
+        crumbs = get_guide_breadcrumbs(guide)
+        breadcrumb_schema = generate_breadcrumb_schema(crumbs)
+        for item in breadcrumb_schema["itemListElement"]:
+            if "item" in item:
+                assert item["item"].startswith("https://svatantraavsar.online/")
+
+    def test_all_seed_guides_have_valid_schema(self):
+        """Every seed guide must produce a valid schema."""
+        import json
+        for guide in INITIAL_GUIDES:
+            schema = generate_guide_schema(guide)
+            assert schema["@type"] == "Article"
+            assert schema["headline"] == guide["title"]
+            assert f"{SITE_URL}/guides/{guide['slug']}" == schema["url"]
+            serialized = json.dumps(schema)
+            assert isinstance(serialized, str)
+
+    def test_guide_schema_no_stale_domain(self):
+        """Guide schema must not reference the old domain."""
+        import json
+        guide = {"slug": "test", "title": "Test", "description": "Desc"}
+        schema = generate_guide_schema(guide)
+        serialized = json.dumps(schema)
+        assert "indiaopportunityengine" not in serialized
+
+    @pytest.mark.asyncio
+    async def test_guide_page_emits_schemas(self):
+        """The guide detail route must include Article and BreadcrumbList schemas."""
+        from app.services.seo_service import SEOService
+        from app.utils.seed_guides import INITIAL_GUIDES
+        seo_svc = SEOService()
+        guide = INITIAL_GUIDES[0]
+        context = seo_svc.get_guide_context(guide, all_guides=INITIAL_GUIDES, opportunities=[])
+        schemas = context.get("schemas", [])
+        schema_types = [s.get("@type") for s in schemas]
+        assert "Article" in schema_types, f"Article schema missing from guide context: {schema_types}"
+        assert "BreadcrumbList" in schema_types, f"BreadcrumbList schema missing from guide context: {schema_types}"
+
+
+# ═══════════════════════════════════════════════════════
+# ROBOTS.TXT COMPREHENSIVE
+# ═══════════════════════════════════════════════════════
+
+class TestRobotsTxtComprehensive:
+    """Comprehensive robots.txt verification."""
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_accessible(self):
+        """robots.txt must return 200."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        assert response.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_declares_sitemap(self):
+        """robots.txt must declare the sitemap URL."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+        assert f"Sitemap: {SITE_URL}/sitemap.xml" in content
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_allows_all_public_pages(self):
+        """robots.txt must allow all indexable public pages."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+        allowed = [
+            "Allow: /",
+            "Allow: /exams",
+            "Allow: /schemes",
+            "Allow: /business",
+            "Allow: /states/",
+            "Allow: /education/",
+            "Allow: /guides/",
+            "Allow: /opportunities/",
+        ]
+        for rule in allowed:
+            assert rule in content, f"robots.txt missing: {rule}"
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_disallows_all_private_pages(self):
+        """robots.txt must disallow all private/admin pages."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+        disallowed = [
+            "Disallow: /api/",
+            "Disallow: /admin/",
+            "Disallow: /internal/",
+            "Disallow: /profile/",
+            "Disallow: /private/",
+            "Disallow: /suggest",
+            "Disallow: /find-opportunities",
+        ]
+        for rule in disallowed:
+            assert rule in content, f"robots.txt missing: {rule}"
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_disallows_search(self):
+        """robots.txt must disallow search results pages."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+        assert "Disallow: /search?" in content
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_no_admin_in_allow(self):
+        """robots.txt must not Allow any admin paths."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+        assert "Allow: /admin" not in content
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_uses_production_domain(self):
+        """Sitemap reference in robots.txt must use production domain."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+        assert "svatantraavsar.online" in content
+        assert "indiaopportunityengine" not in content
+
+
+# ═══════════════════════════════════════════════════════
+# CANONICAL URL CONSISTENCY
+# ═══════════════════════════════════════════════════════
+
+class TestCanonicalURLConsistency:
+    """Verify canonical URLs use production domain consistently."""
+
+    def test_meta_tags_canonical_uses_production_domain(self):
+        """Canonical URL must use svatantraavsar.online."""
+        meta = generate_meta_tags("Test", "Desc", f"{SITE_URL}/test")
+        assert meta["canonical"].startswith("https://svatantraavsar.online/")
+
+    def test_meta_tags_no_stale_domain(self):
+        """Canonical URL must not reference old domain."""
+        meta = generate_meta_tags("Test", "Desc", f"{SITE_URL}/test")
+        assert "indiaopportunityengine" not in meta["canonical"]
+
+    def test_opportunity_meta_canonical(self):
+        """Opportunity meta must use production domain."""
+        opp = {"slug": "ssc-cgl", "name": "SSC CGL", "category_slug": "exams", "category_name": "Exams"}
+        meta = generate_opportunity_meta(opp)
+        assert meta["canonical"].startswith("https://svatantraavsar.online/opportunities/")
+
+    def test_category_meta_canonical(self):
+        """Category meta must use production domain."""
+        meta = generate_category_meta("exams", "Exams", "Government exams")
+        assert meta["canonical"] == f"{SITE_URL}/exams"
+
+    def test_state_meta_canonical(self):
+        """State meta must use production domain."""
+        meta = generate_state_meta("Punjab", "Punjab opportunities")
+        assert meta["canonical"].startswith("https://svatantraavsar.online/states/")
+
+    def test_education_meta_canonical(self):
+        """Education meta must use production domain."""
+        meta = generate_education_meta("Graduate", "Graduate opportunities")
+        assert meta["canonical"].startswith("https://svatantraavsar.online/education/")
+
+    def test_guide_meta_canonical(self):
+        """Guide meta must use production domain."""
+        guide = {"slug": "test-guide", "seo_title": "Test Guide", "seo_description": "A test guide."}
+        meta = generate_guide_meta(guide)
+        assert meta["canonical"] == f"{SITE_URL}/guides/test-guide"

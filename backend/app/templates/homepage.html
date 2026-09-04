@@ -277,7 +277,7 @@
         <div class="explore-grid">
             {% for opp in schemes %}
             <a href="/opportunities/{{ opp.slug }}" class="explore-tile">
-                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="" loading="lazy">
+                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="{{ opp.name }}" loading="lazy">
                 <div class="explore-tile__body">
                     <span class="explore-tile__cat explore-tile__cat--schemes">Schemes</span>
                     <h3 class="explore-tile__name">{{ opp.name }}</h3>
@@ -307,7 +307,7 @@
         <div class="explore-grid">
             {% for opp in exams %}
             <a href="/opportunities/{{ opp.slug }}" class="explore-tile">
-                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="" loading="lazy">
+                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="{{ opp.name }}" loading="lazy">
                 <div class="explore-tile__body">
                     <span class="explore-tile__cat explore-tile__cat--exams">Exams</span>
                     <h3 class="explore-tile__name">{{ opp.name }}</h3>
@@ -337,7 +337,7 @@
         <div class="explore-grid">
             {% for opp in business %}
             <a href="/opportunities/{{ opp.slug }}" class="explore-tile">
-                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="" loading="lazy">
+                <img class="explore-tile__img" src="{{ opp.image_url }}" alt="{{ opp.name }}" loading="lazy">
                 <div class="explore-tile__body">
                     <span class="explore-tile__cat explore-tile__cat--business">Business</span>
                     <h3 class="explore-tile__name">{{ opp.name }}</h3>
@@ -359,6 +359,39 @@
 </section>
 
 </div>
+
+<!-- ═══════════════════════════════════════════
+     POPULAR GUIDES
+     ═══════════════════════════════════════════ -->
+{% if guides %}
+<section class="explore-section" style="border-top: 1px solid var(--color-border-light);">
+    <div class="section">
+        <div class="section__label">Read Our Guides</div>
+        <h2 class="section__title">Popular Guides</h2>
+        <p class="section__desc">In-depth guides on exams, schemes, and opportunities — everything you need to make informed decisions.</p>
+        <div class="explore-grid">
+            {% for guide in guides %}
+            <a href="/guides/{{ guide.slug }}" class="explore-tile">
+                <div class="explore-tile__body" style="padding: var(--space-6); min-height: 140px;">
+                    <span class="explore-tile__cat {% if guide.category == 'exams' %}explore-tile__cat--exams{% elif guide.category == 'schemes' %}explore-tile__cat--schemes{% else %}explore-tile__cat--business{% endif %}">
+                        {{ guide.category | title }}
+                    </span>
+                    <h3 class="explore-tile__name">{{ guide.title }}</h3>
+                    <p style="font-size: var(--text-sm); color: var(--color-text-secondary); margin-top: var(--space-2); line-height: 1.5;">{{ guide.description }}</p>
+                    <span class="explore-tile__arrow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <a href="/guides" class="view-all">
+            View All Guides
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+</section>
+{% endif %}
 
 <!-- ═══════════════════════════════════════════
      FIND MY OPPORTUNITIES

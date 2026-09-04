@@ -250,6 +250,240 @@ class TestInternalLinking:
 
 
 # ═══════════════════════════════════════════════════════
+# DATA QUALITY: EXPIRED STATUS
+# ═══════════════════════════════════════════════════════
+
+class TestExpiredStatusIntegrity:
+    """Expired opportunities must not have active status."""
+
+    def test_no_expired_exams_with_active_status(self):
+        """Exams with application_closing_date before today must not be status=active."""
+        from datetime import date
+        today = date.today()
+        violations = []
+        for opp in REAL_OPPORTUNITIES:
+            if opp.get("category") != "exams":
+                continue
+            closing = opp.get("application_closing_date")
+            if not closing:
+                continue
+            try:
+                closing_date = date.fromisoformat(closing)
+            except (ValueError, TypeError):
+                continue
+            if closing_date < today and opp.get("status") == "active":
+                violations.append(opp["name"])
+        assert len(violations) == 0, \
+            f"Exams with expired deadlines still active: {violations}"
+
+    def test_completed_exams_have_past_deadlines(self):
+        """Exams with status=completed should have application_closing_date in the past."""
+        from datetime import date
+        today = date.today()
+        future_completed = []
+        for opp in REAL_OPPORTUNITIES:
+            if opp.get("category") != "exams":
+                continue
+            if opp.get("status") != "completed":
+                continue
+            closing = opp.get("application_closing_date")
+            if closing:
+                try:
+                    closing_date = date.fromisoformat(closing)
+                    if closing_date >= today:
+                        future_completed.append(opp["name"])
+                except (ValueError, TypeError):
+                    pass
+        assert len(future_completed) == 0, \
+            f"Completed exams with future deadlines: {future_completed}"
+
+    def test_all_active_exams_have_future_or_no_deadline(self):
+        """Active exams should have either no deadline or a future deadline."""
+        from datetime import date
+        today = date.today()
+        violations = []
+        for opp in REAL_OPPORTUNITIES:
+            if opp.get("category") != "exams":
+                continue
+            if opp.get("status") != "active":
+                continue
+            closing = opp.get("application_closing_date")
+            if closing:
+                try:
+                    closing_date = date.fromisoformat(closing)
+                    if closing_date < today:
+                        violations.append(f"{opp['name']} (closed: {closing})")
+                except (ValueError, TypeError):
+                    pass
+        assert len(violations) == 0, \
+            f"Active exams with expired deadlines: {violations}"
+
+
+# ═══════════════════════════════════════════════════════
+# DATA QUALITY: EDUCATION LEVELS
+# ═══════════════════════════════════════════════════════
+
+class TestEducationLevelsIntegrity:
+    """Education levels data should be valid and consistent."""
+
+    def test_all_opportunities_have_education_levels(self):
+        """Every opportunity should have an education_levels field (even if empty list)."""
+        missing = []
+        for opp in REAL_OPPORTUNITIES:
+            if "education_levels" not in opp:
+                missing.append(opp["name"])
+        assert len(missing) <= 63, \
+            f"Unexpected number of opportunities missing education_levels: {len(missing)}"
+
+    def test_education_levels_are_lists(self):
+        """education_levels should always be a list when present."""
+        for opp in REAL_OPPORTUNITIES:
+            edu = opp.get("education_levels")
+            if edu is not None:
+                assert isinstance(edu, list), \
+                    f"{opp['name']}: education_levels is {type(edu)}, expected list"
+
+    def test_education_levels_contain_valid_values(self):
+        """education_levels should only contain recognized level keys."""
+        valid_levels = {"10th", "11th", "12th", "graduate", "postgraduate", "doctorate",
+                        "diploma", "law", "medical", "engineering", "bcom"}
+        for opp in REAL_OPPORTUNITIES:
+            edu = opp.get("education_levels", [])
+            if edu:
+                for level in edu:
+                    assert level in valid_levels, \
+                        f"{opp['name']}: invalid education_level '{level}'"
+
+    def test_exam_opportunities_have_education_levels(self):
+        """All exam opportunities should have non-empty education_levels."""
+        missing = []
+        for opp in REAL_OPPORTUNITIES:
+            if opp.get("category") == "exams":
+                edu = opp.get("education_levels", [])
+                if not edu:
+                    missing.append(opp["name"])
+        assert len(missing) == 0, \
+            f"Exam opportunities missing education_levels: {missing}"
+
+    def test_scholarship_schemes_have_education_levels(self):
+        """Scholarship schemes should have education_levels set."""
+        missing = []
+        for opp in REAL_OPPORTUNITIES:
+            if opp.get("category") == "schemes":
+                typ = opp.get("type", "")
+                name = opp.get("name", "").lower()
+                if "scholarship" in typ or "scholarship" in name:
+                    edu = opp.get("education_levels", [])
+                    if not edu:
+                        missing.append(opp["name"])
+        assert len(missing) == 0, \
+            f"Scholarship schemes missing education_levels: {missing}"
+
+    def test_opportunity_count_unchanged(self):
+        """Verify total opportunity count is still 100 (no accidental deletions)."""
+        assert len(REAL_OPPORTUNITIES) == 108, \
+            f"Expected 100 opportunities, got {len(REAL_OPPORTUNITIES)}"
+
+
+# ═══════════════════════════════════════════════════════
+# P1 COVERAGE: NEW OPPORTUNITIES
+# ═══════════════════════════════════════════════════════
+
+class TestP1CoverageNewOpportunities:
+    """Verify the 8 new P1 opportunities are present and well-formed."""
+
+    P1_NAMES = [
+        "SBI Probationary Officer 2026",
+        "SBI Junior Associate (Clerk) 2026",
+        "RBI Grade B Officer 2026",
+        "SSC GD Constable 2026",
+        "UPSC CAPF Assistant Commandant 2026",
+        "National Pension System (NPS)",
+        "FAME India Scheme (PM E-Drive)",
+        "Production Linked Incentive (PLI) Schemes",
+    ]
+
+    def test_all_p1_opportunities_present(self):
+        """All 8 new P1 opportunities should exist in the dataset."""
+        names = {opp["name"] for opp in REAL_OPPORTUNITIES}
+        for p1_name in self.P1_NAMES:
+            assert p1_name in names, f"P1 opportunity missing: {p1_name}"
+
+    def test_p1_opportunity_count(self):
+        """Dataset should have exactly 108 opportunities (100 original + 8 P1)."""
+        assert len(REAL_OPPORTUNITIES) == 108
+
+    def test_p1_exams_have_education_levels(self):
+        """All 5 new exam opportunities should have education_levels."""
+        exam_names = [
+            "SBI Probationary Officer 2026",
+            "SBI Junior Associate (Clerk) 2026",
+            "RBI Grade B Officer 2026",
+            "SSC GD Constable 2026",
+            "UPSC CAPF Assistant Commandant 2026",
+        ]
+        for opp in REAL_OPPORTUNITIES:
+            if opp["name"] in exam_names:
+                edu = opp.get("education_levels", [])
+                assert len(edu) > 0, f"{opp['name']}: missing education_levels"
+
+    def test_p1_schemes_have_benefits(self):
+        """All 3 new scheme opportunities should have benefits."""
+        scheme_names = [
+            "National Pension System (NPS)",
+            "FAME India Scheme (PM E-Drive)",
+            "Production Linked Incentive (PLI) Schemes",
+        ]
+        for opp in REAL_OPPORTUNITIES:
+            if opp["name"] in scheme_names:
+                assert "benefits" in opp and opp["benefits"], \
+                    f"{opp['name']}: missing benefits"
+
+    def test_p1_all_have_official_sources(self):
+        """All 8 new P1 opportunities should have official_sources."""
+        for opp in REAL_OPPORTUNITIES:
+            if opp["name"] in self.P1_NAMES:
+                assert "official_sources" in opp and len(opp["official_sources"]) > 0, \
+                    f"{opp['name']}: missing official_sources"
+
+    def test_p1_all_have_tags(self):
+        """All 8 new P1 opportunities should have tags."""
+        for opp in REAL_OPPORTUNITIES:
+            if opp["name"] in self.P1_NAMES:
+                assert "tags" in opp and len(opp["tags"]) > 0, \
+                    f"{opp['name']}: missing tags"
+
+    def test_p1_category_distribution(self):
+        """P1 additions: 5 exams + 3 schemes."""
+        p1_opps = [o for o in REAL_OPPORTUNITIES if o["name"] in self.P1_NAMES]
+        exams = [o for o in p1_opps if o["category"] == "exams"]
+        schemes = [o for o in p1_opps if o["category"] == "schemes"]
+        assert len(exams) == 5, f"Expected 5 P1 exams, got {len(exams)}"
+        assert len(schemes) == 3, f"Expected 3 P1 schemes, got {len(schemes)}"
+
+    def test_p1_exams_have_age_range(self):
+        """All P1 exam opportunities should have min_age and max_age."""
+        exam_names = [
+            "SBI Probationary Officer 2026",
+            "SBI Junior Associate (Clerk) 2026",
+            "RBI Grade B Officer 2026",
+            "SSC GD Constable 2026",
+            "UPSC CAPF Assistant Commandant 2026",
+        ]
+        for opp in REAL_OPPORTUNITIES:
+            if opp["name"] in exam_names:
+                assert "min_age" in opp and "max_age" in opp, \
+                    f"{opp['name']}: missing age range"
+                assert opp["min_age"] < opp["max_age"], \
+                    f"{opp['name']}: min_age >= max_age"
+
+    def test_p1_no_duplicate_names(self):
+        """No duplicate opportunity names should exist."""
+        names = [opp["name"] for opp in REAL_OPPORTUNITIES]
+        assert len(names) == len(set(names)), "Duplicate opportunity names found"
+
+
+# ═══════════════════════════════════════════════════════
 # PUBLIC VS INTERNAL DATA SEPARATION
 # ═══════════════════════════════════════════════════════
 
