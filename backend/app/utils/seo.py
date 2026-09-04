@@ -175,6 +175,18 @@ def generate_website_schema(site_url: str = SITE_URL) -> Dict:
     }
 
 
+def generate_organization_schema(site_url: str = SITE_URL) -> Dict:
+    """Generate Organization structured data."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": SITE_NAME,
+        "url": site_url,
+        "logo": f"{site_url}/static/images/favicon.png",
+        "description": "India's comprehensive platform for discovering competitive exams, government schemes, and business opportunities.",
+    }
+
+
 def generate_breadcrumb_schema(items: List[Dict[str, str]], site_url: str = SITE_URL) -> Dict:
     """Generate BreadcrumbList structured data.
 

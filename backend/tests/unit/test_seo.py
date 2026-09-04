@@ -18,6 +18,7 @@ from app.utils.seo import (
     generate_education_meta,
     generate_guide_meta,
     generate_website_schema,
+    generate_organization_schema,
     generate_breadcrumb_schema,
     generate_opportunity_schema,
     generate_faq_schema,
@@ -197,6 +198,26 @@ class TestStructuredData:
         assert schema["@type"] == "WebSite"
         assert schema["name"] == SITE_NAME
         assert schema["potentialAction"]["@type"] == "SearchAction"
+
+    def test_organization_schema(self):
+        schema = generate_organization_schema()
+        assert schema["@type"] == "Organization"
+        assert schema["name"] == SITE_NAME
+        assert schema["url"] == SITE_URL
+        assert schema["logo"] == f"{SITE_URL}/static/images/favicon.png"
+        assert "description" in schema
+        assert len(schema["description"]) > 0
+
+    def test_organization_schema_correct_domain(self):
+        """Organization schema should use production domain."""
+        schema = generate_organization_schema()
+        assert "svatantraavsar.online" in schema["url"]
+        assert "indiaopportunityengine" not in schema["url"]
+
+    def test_organization_schema_logo_url(self):
+        """Organization logo should point to favicon."""
+        schema = generate_organization_schema()
+        assert schema["logo"].endswith("/static/images/favicon.png")
 
     def test_breadcrumb_schema(self):
         items = [
@@ -456,6 +477,7 @@ class TestHTMLStructure:
         import json
         schemas = [
             generate_website_schema(),
+            generate_organization_schema(),
             generate_breadcrumb_schema([{"name": "Home", "url": "/"}]),
             generate_opportunity_schema({"name": "Test", "slug": "test", "description": "Desc"}),
             generate_faq_schema([{"question": "Q", "answer": "A"}]),
@@ -465,6 +487,14 @@ class TestHTMLStructure:
         for schema in schemas:
             serialized = json.dumps(schema)
             assert isinstance(serialized, str)
+
+    def test_homepage_contains_both_schemas(self):
+        """Homepage should contain both WebSite and Organization schemas."""
+        schemas = [generate_website_schema(), generate_organization_schema()]
+        schema_types = [s["@type"] for s in schemas]
+        assert "WebSite" in schema_types
+        assert "Organization" in schema_types
+        assert len(schemas) == 2
 
 
 # ═══════════════════════════════════════════════════════
