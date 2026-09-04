@@ -5,7 +5,7 @@ SEO utilities — Meta tags, structured data, breadcrumbs, slug generation.
 import json
 import re
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 from urllib.parse import urljoin
 
 
@@ -433,12 +433,17 @@ def get_robots_directive(indexable: bool) -> str:
 
 def generate_sitemap_entry(
     url: str,
-    lastmod: Optional[date] = None,
+    lastmod: Optional[Union[date, datetime]] = None,
     changefreq: str = "weekly",
     priority: float = 0.7,
 ) -> Dict[str, Any]:
     """Generate a sitemap entry."""
     entry = {"url": url, "changefreq": changefreq, "priority": priority}
     if lastmod:
-        entry["lastmod"] = lastmod.isoformat() if isinstance(lastmod, date) else str(lastmod)
+        if isinstance(lastmod, datetime):
+            entry["lastmod"] = lastmod.strftime("%Y-%m-%dT%H:%M:%S+00:00")
+        elif isinstance(lastmod, date):
+            entry["lastmod"] = lastmod.isoformat()
+        else:
+            entry["lastmod"] = str(lastmod)
     return entry

@@ -653,6 +653,10 @@ async def search_page(request: Request, q: str = ""):
 @router.get("/sitemap.xml", response_class=PlainTextResponse)
 async def sitemap():
     """Dynamic XML sitemap."""
+    from sqlalchemy import select
+    from app.core.database import async_session_factory
+    from app.models import Opportunity
+
     entries = []
 
     # Homepage
@@ -662,14 +666,20 @@ async def sitemap():
     for cat in ["exams", "schemes", "business"]:
         entries.append(generate_sitemap_entry(f"{SITE_URL}/{cat}", changefreq="weekly", priority=0.8))
 
-    # Opportunity pages
-    for opp in REAL_OPPORTUNITIES:
-        slug = generate_slug(opp.get("name", ""))
-        entries.append(generate_sitemap_entry(
-            f"{SITE_URL}/opportunities/{slug}",
-            changefreq="weekly",
-            priority=0.9,
-        ))
+    # Opportunity pages — query DB for accurate updated_at timestamps
+    async with async_session_factory() as db:
+        result = await db.execute(
+            select(Opportunity.slug, Opportunity.updated_at)
+            .where(Opportunity.is_demo == False)
+            .where(Opportunity.status == "active")
+        )
+        for slug, updated_at in result.all():
+            entries.append(generate_sitemap_entry(
+                f"{SITE_URL}/opportunities/{slug}",
+                lastmod=updated_at,
+                changefreq="weekly",
+                priority=0.9,
+            ))
 
     # Guide pages
     for guide in INITIAL_GUIDES:
