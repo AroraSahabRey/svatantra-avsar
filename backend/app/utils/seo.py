@@ -45,9 +45,11 @@ def generate_meta_tags(
     robots_directives = []
     if noindex:
         robots_directives.append("noindex")
+        if not nofollow:
+            robots_directives.append("follow")
     if nofollow:
         robots_directives.append("nofollow")
-    robots = ",".join(robots_directives) if robots_directives else "index, follow"
+    robots = ", ".join(robots_directives) if robots_directives else "index, follow"
 
     full_title = f"{title} — {SITE_NAME}" if SITE_NAME not in title else title
 
@@ -118,6 +120,7 @@ def generate_state_meta(
         title=f"Government Opportunities in {state_name}",
         description=description,
         canonical_url=canonical_url,
+        noindex=True,
     )
 
 

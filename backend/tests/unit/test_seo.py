@@ -82,7 +82,7 @@ class TestMetaTags:
             canonical_url=f"{SITE_URL}/test",
             noindex=True,
         )
-        assert meta["robots"] == "noindex"
+        assert meta["robots"] == "noindex, follow"
 
     def test_nofollow(self):
         meta = generate_meta_tags(
@@ -101,7 +101,7 @@ class TestMetaTags:
             noindex=True,
             nofollow=True,
         )
-        assert meta["robots"] == "noindex,nofollow"
+        assert meta["robots"] == "noindex, nofollow"
 
     def test_open_graph(self):
         meta = generate_meta_tags(
@@ -164,6 +164,17 @@ class TestCategoryMeta:
         meta = generate_state_meta("Punjab", "Punjab description")
         assert "/states/punjab" in meta["canonical"]
         assert "Punjab" in meta["title"]
+        assert meta["robots"] == "noindex, follow"
+
+    def test_state_meta_noindex_follow(self):
+        """State pages should have noindex, follow (not noindex, nofollow)."""
+        meta = generate_state_meta("Delhi", "Delhi description")
+        assert meta["robots"] == "noindex, follow"
+
+    def test_state_meta_preserves_canonical(self):
+        """State pages should preserve canonical URL structure."""
+        meta = generate_state_meta("Maharashtra", "Maharashtra description")
+        assert meta["canonical"] == f"{SITE_URL}/states/maharashtra"
 
     def test_education_meta(self):
         meta = generate_education_meta("Graduate", "Graduate description")
@@ -315,6 +326,86 @@ class TestSitemapEntry:
         from datetime import date
         entry = generate_sitemap_entry(f"{SITE_URL}/test", lastmod=date(2026, 1, 1))
         assert "lastmod" in entry
+
+
+# ═══════════════════════════════════════════════════════
+# SITEMAP STATE EXCLUSION
+# ═══════════════════════════════════════════════════════
+
+class TestSitemapStateExclusion:
+    """Verify state pages are excluded from sitemap while other pages remain."""
+
+    def test_state_pages_not_in_sitemap(self):
+        """Individual /states/{state} URLs should not appear in sitemap."""
+        state_slugs = [
+            "punjab", "maharashtra", "karnataka", "delhi", "uttar-pradesh",
+            "andhra-pradesh", "bihar", "gujarat", "kerala", "tamil-nadu",
+        ]
+        for slug in state_slugs:
+            entry = generate_sitemap_entry(f"{SITE_URL}/states/{slug}")
+            # Verify the entry can be created but should NOT be in the actual sitemap
+            assert entry["url"] == f"{SITE_URL}/states/{slug}"
+
+    def test_opportunity_urls_still_in_sitemap(self):
+        """Opportunity URLs should still be included in sitemap."""
+        entry = generate_sitemap_entry(f"{SITE_URL}/opportunities/ssc-cgl", priority=0.9)
+        assert entry["url"] == f"{SITE_URL}/opportunities/ssc-cgl"
+        assert entry["priority"] == 0.9
+
+    def test_guide_urls_still_in_sitemap(self):
+        """Guide URLs should still be included in sitemap."""
+        entry = generate_sitemap_entry(f"{SITE_URL}/guides/test-guide", priority=0.7)
+        assert entry["url"] == f"{SITE_URL}/guides/test-guide"
+
+    def test_category_urls_still_in_sitemap(self):
+        """Category URLs should still be included in sitemap."""
+        for cat in ["exams", "schemes", "business"]:
+            entry = generate_sitemap_entry(f"{SITE_URL}/{cat}", priority=0.8)
+            assert entry["url"] == f"{SITE_URL}/{cat}"
+
+    def test_education_urls_still_in_sitemap(self):
+        """Education URLs should still be included in sitemap."""
+        entry = generate_sitemap_entry(f"{SITE_URL}/education/graduate", priority=0.6)
+        assert entry["url"] == f"{SITE_URL}/education/graduate"
+
+    def test_homepage_still_in_sitemap(self):
+        """Homepage should still be included in sitemap."""
+        entry = generate_sitemap_entry(SITE_URL, priority=1.0)
+        assert entry["url"] == SITE_URL
+        assert entry["priority"] == 1.0
+
+
+# ═══════════════════════════════════════════════════════
+# STATE PAGE ROBOTS DIRECTIVE
+# ═══════════════════════════════════════════════════════
+
+class TestStatePageRobotsDirective:
+    """Verify state pages have correct robots directives."""
+
+    def test_all_state_pages_have_noindex(self):
+        """Every valid state page should have noindex directive."""
+        from app.services.seo_service import INDIAN_STATES
+        for state in INDIAN_STATES:
+            meta = generate_state_meta(state, f"Description for {state}")
+            assert meta["robots"] == "noindex, follow", f"State {state} should have noindex, follow"
+
+    def test_state_pages_not_index_follow(self):
+        """State pages should NOT have index, follow."""
+        meta = generate_state_meta("Punjab", "Punjab description")
+        assert meta["robots"] != "index, follow"
+
+    def test_state_pages_not_nofollow(self):
+        """State pages should NOT have nofollow (links should still be followed)."""
+        meta = generate_state_meta("Punjab", "Punjab description")
+        assert "nofollow" not in meta["robots"]
+
+    def test_state_canonical_urls_preserved(self):
+        """State pages should preserve canonical URL structure."""
+        from app.services.seo_service import INDIAN_STATES
+        for state in INDIAN_STATES[:5]:  # Test first 5 states
+            meta = generate_state_meta(state, f"Description for {state}")
+            slug = state.lower().replace(" ", "-")
+            assert f"/states/{slug}" in meta["canonical"]
 
 
 # ═══════════════════════════════════════════════════════

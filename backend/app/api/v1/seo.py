@@ -689,14 +689,6 @@ async def sitemap():
             priority=0.7,
         ))
 
-    # State pages (limited set)
-    for state in ["punjab", "maharashtra", "karnataka", "delhi", "uttar-pradesh"]:
-        entries.append(generate_sitemap_entry(
-            f"{SITE_URL}/states/{state}",
-            changefreq="monthly",
-            priority=0.6,
-        ))
-
     # Education pages
     for level in EDUCATION_LEVELS:
         entries.append(generate_sitemap_entry(
