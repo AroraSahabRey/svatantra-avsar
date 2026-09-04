@@ -846,7 +846,7 @@ async def dashboard_stats(
     total = result.scalar()
 
     # Guides
-    from app.models import Guide
+    from app.models.guide import Guide
     result = await db.execute(select(func.count(Guide.id)))
     total_guides = result.scalar()
 

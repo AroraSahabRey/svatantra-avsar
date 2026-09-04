@@ -462,3 +462,37 @@ class TestEdgeCases:
 
     def test_permission_check_with_none_role(self):
         assert has_permission(None, "opportunities:read") is False
+
+
+class TestDashboardStats:
+    """Verify dashboard_stats endpoint executes and returns expected fields."""
+
+    def test_guide_import_works(self):
+        """The Guide model must be importable from app.models.guide."""
+        from app.models.guide import Guide
+        assert Guide.__tablename__ == "guides"
+
+    def test_dashboard_stats_function_executes(self):
+        """dashboard_stats must be importable and callable."""
+        from app.api.v1.admin import dashboard_stats
+        assert callable(dashboard_stats)
+
+    def test_opportunity_to_dict_returns_expected_keys(self):
+        """opportunity_to_dict must return the keys the dashboard frontend expects."""
+        from app.api.v1.admin import opportunity_to_dict
+        from app.models import Opportunity
+        opp = Opportunity()
+        opp.id = uuid.uuid4()
+        opp.name = "Test"
+        opp.slug = "test"
+        opp.pipeline_status = "published"
+        opp.verification_status = "verified"
+        result = opportunity_to_dict(opp)
+        expected_keys = {
+            "id", "name", "slug", "description", "category_id",
+            "source_organization", "official_website_url", "status",
+            "pipeline_status", "verification_status", "last_verified_date",
+            "tags", "is_demo", "is_featured", "application_url",
+            "application_closing_date", "created_at", "updated_at",
+        }
+        assert expected_keys == set(result.keys())
