@@ -59,6 +59,8 @@ EDUCATION_LEVELS = {
     "graduate": {"name": "Graduation", "description": "Opportunities available after completing a bachelor's degree."},
     "postgraduate": {"name": "Post Graduation", "description": "Opportunities available after completing a master's degree."},
     "bcom": {"name": "B.Com", "description": "Opportunities specifically suited for B.Com graduates."},
+    "diploma": {"name": "Diploma", "description": "Opportunities available after completing a diploma program."},
+    "doctorate": {"name": "Doctorate", "description": "Opportunities available after completing a doctoral degree."},
 }
 
 CATEGORY_DESCRIPTIONS = {

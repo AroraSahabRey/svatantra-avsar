@@ -29,6 +29,7 @@ from app.utils.seo import (
     SITE_URL,
     generate_sitemap_entry,
     generate_slug,
+    generate_website_schema,
 )
 from app.services.seo_service import (
     SEOService,
@@ -381,7 +382,7 @@ async def homepage(request: Request):
             description="Discover competitive exams, government schemes, and business opportunities matched to your profile.",
             canonical_url=SITE_URL,
         ),
-        "schemas": [],
+        "schemas": [generate_website_schema()],
         "breadcrumbs": [{"name": "Home", "url": "/"}],
         "site_url": SITE_URL,
         "featured": featured,
