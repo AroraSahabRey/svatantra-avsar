@@ -502,21 +502,64 @@ class TestHTMLStructure:
 # ═══════════════════════════════════════════════════════
 
 class TestRobotsContent:
-    """Verify robots.txt content rules."""
+    """Verify robots.txt content rules against actual generated output."""
 
-    def test_opportunity_pages_allowed(self):
-        """Opportunity pages should be allowed."""
-        from app.utils.seo import SITE_URL
-        # Simulate robots.txt check
-        allowed_paths = ["/opportunities/", "/exams", "/schemes", "/business", "/states/", "/education/", "/guides/"]
-        for path in allowed_paths:
-            assert path.startswith("/") or path.startswith("http")
+    @pytest.mark.asyncio
+    async def test_robots_txt_contains_required_disallows(self):
+        """robots.txt must contain all required Disallow directives."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
 
-    def test_api_disallowed(self):
-        """API paths should be disallowed."""
-        disallowed = ["/api/", "/admin/", "/internal/", "/profile/", "/private/"]
-        for path in disallowed:
-            assert path.startswith("/")
+        required_disallows = [
+            "Disallow: /api/",
+            "Disallow: /admin/",
+            "Disallow: /search",
+            "Disallow: /profile/",
+            "Disallow: /suggest",
+            "Disallow: /find-opportunities",
+        ]
+        for rule in required_disallows:
+            assert rule in content, f"robots.txt missing: {rule}"
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_allows_public_pages(self):
+        """robots.txt must Allow all public indexable pages."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+
+        required_allows = [
+            "Allow: /",
+            "Allow: /opportunities/",
+            "Allow: /exams",
+            "Allow: /schemes",
+            "Allow: /business",
+            "Allow: /states/",
+            "Allow: /education/",
+            "Allow: /guides/",
+            "Allow: /sitemap.xml",
+        ]
+        for rule in required_allows:
+            assert rule in content, f"robots.txt missing: {rule}"
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_has_sitemap_reference(self):
+        """robots.txt must point to the sitemap."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+
+        assert "Sitemap:" in content
+
+    @pytest.mark.asyncio
+    async def test_robots_txt_no_stale_find_opportunities_rule(self):
+        """robots.txt must not contain the old .html? query-string rule."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+
+        assert "find-opportunities.html?" not in content
 
 
 # ═══════════════════════════════════════════════════════

@@ -739,7 +739,8 @@ Disallow: /internal/
 Disallow: /profile/
 Disallow: /private/
 Disallow: /search?
-Disallow: /find-opportunities.html?
+Disallow: /suggest
+Disallow: /find-opportunities
 
 Sitemap: {SITE_URL}/sitemap.xml
 """
