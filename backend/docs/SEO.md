@@ -149,6 +149,16 @@ Disallow: /search?
 Sitemap: https://svatantraavsar.online/sitemap.xml
 ```
 
+## ads.txt
+
+Served at `https://svatantraavsar.online/ads.txt` via FastAPI route in `seo.py`.
+
+```
+google.com, pub-9498518860462286, DIRECT, f08c47fec0942fa0
+```
+
+Publisher ID: `pub-9498518860462286`. Google AdSense may take time to crawl and update the dashboard status after deployment.
+
 ## Internal Linking
 
 - Opportunity pages → related opportunities, relevant guides, category page, matching tool

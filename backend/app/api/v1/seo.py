@@ -821,6 +821,15 @@ Sitemap: {SITE_URL}/sitemap.xml
     return PlainTextResponse(content=content, media_type="text/plain")
 
 
+# ── Ads.txt ──
+
+@router.get("/ads.txt", response_class=PlainTextResponse)
+async def ads_txt():
+    """Ads.txt for authorized digital sellers (Google AdSense)."""
+    content = "google.com, pub-9498518860462286, DIRECT, f08c47fec0942fa0\n"
+    return PlainTextResponse(content=content, media_type="text/plain")
+
+
 # ── Legal Pages ──
 
 @router.get("/about", response_class=HTMLResponse)

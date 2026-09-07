@@ -994,6 +994,92 @@ class TestRobotsTxtComprehensive:
 
 
 # ═══════════════════════════════════════════════════════
+# ADS.TXT
+# ═══════════════════════════════════════════════════════
+
+class TestAdsTxt:
+    """Verify ads.txt endpoint for Google AdSense."""
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_returns_200(self):
+        """GET /ads.txt must return HTTP 200."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        assert response.status_code == 200
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_content_type_is_plain_text(self):
+        """Content-Type must be text/plain."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        assert response.media_type == "text/plain"
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_contains_publisher_record(self):
+        """Response must contain the correct Google AdSense publisher record."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        content = response.body.decode("utf-8")
+        assert "google.com, pub-9498518860462286, DIRECT, f08c47fec0942fa0" in content
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_no_html(self):
+        """Response must not contain HTML tags."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        content = response.body.decode("utf-8")
+        assert "<html" not in content.lower()
+        assert "<body" not in content.lower()
+        assert "<!" not in content
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_no_json(self):
+        """Response must not be JSON."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        content = response.body.decode("utf-8")
+        assert not content.strip().startswith("{")
+        assert not content.strip().startswith("[")
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_no_redirect(self):
+        """Response must not be a redirect."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        assert response.status_code < 300
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_publisher_id_correct(self):
+        """Publisher ID must be pub-9498518860462286."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        content = response.body.decode("utf-8")
+        assert "pub-9498518860462286" in content
+        assert "pub-9498518860462286" in content
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_record_format(self):
+        """Record must follow ads.txt specification format."""
+        from app.api.v1.seo import ads_txt
+        response = await ads_txt()
+        content = response.body.decode("utf-8").strip()
+        parts = content.split(",")
+        assert len(parts) == 4
+        assert parts[0].strip() == "google.com"
+        assert parts[1].strip() == "pub-9498518860462286"
+        assert parts[2].strip() == "DIRECT"
+        assert parts[3].strip() == "f08c47fec0942fa0"
+
+    @pytest.mark.asyncio
+    async def test_ads_txt_not_disallowed_in_robots(self):
+        """robots.txt must not disallow /ads.txt."""
+        from app.api.v1.seo import robots
+        response = await robots()
+        content = response.body.decode("utf-8")
+        assert "Disallow: /ads.txt" not in content
+
+
+# ═══════════════════════════════════════════════════════
 # CANONICAL URL CONSISTENCY
 # ═══════════════════════════════════════════════════════
 
