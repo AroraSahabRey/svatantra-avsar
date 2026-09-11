@@ -42,3 +42,6 @@ build/
 
 # Logs
 *.log
+
+# Google service account keys
+google-indexing-key.json
